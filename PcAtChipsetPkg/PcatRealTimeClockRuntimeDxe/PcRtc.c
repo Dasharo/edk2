@@ -436,8 +436,8 @@ PcRtcInit (
   //
   // Clear RTC register D
   //
-  RegisterD.Data = FixedPcdGet8 (PcdInitialValueRtcRegisterD);
-  RtcWrite (RTC_ADDRESS_REGISTER_D, RegisterD.Data);
+  RegisterD.Data = RtcRead (RTC_ADDRESS_REGISTER_D);
+  RtcWrite (RTC_ADDRESS_REGISTER_D, RegisterD.Data & 0x80);
 
   //
   // Get the Time/Date/Daylight Savings values. RtcReadRegistersSafe enters its
