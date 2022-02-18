@@ -7,6 +7,7 @@ SPDX-License-Identifier: BSD-2-Clause-Patent
 
 **/
 #include "Logo.h"
+#include <Library/BlParseLib.h>
 
 typedef struct {
   EFI_IMAGE_ID                             ImageId;
@@ -139,8 +140,12 @@ GetImage (
   OUT INTN                                   *OffsetY
   )
 {
-  EFI_STATUS  Status;
-  UINT32      Current;
+  EFI_STATUS                     Status;
+  UINT32                         Current;
+  UINTN                          GopBltSize;
+  EFI_GRAPHICS_OUTPUT_BLT_PIXEL  *Blt;
+  EFI_PHYSICAL_ADDRESS           BmpAddr;
+  UINT32                         BmpSize;
 
   if ((Instance == NULL) || (Image == NULL) ||
       (Attribute == NULL) || (OffsetX == NULL) || (OffsetY == NULL))
@@ -154,6 +159,35 @@ GetImage (
   }
 
   (*Instance)++;
+
+  Status = ParseBootLogo (&BmpAddr, &BmpSize);
+  if (!EFI_ERROR (Status)) {
+    // Logo from CBMEM
+    *Attribute = EdkiiPlatformLogoDisplayAttributeCenter;
+    *OffsetX   = 0;
+    *OffsetY   = 0;
+    GopBltSize = 0;
+    Blt        = NULL;
+
+    Status = TranslateBmpToGopBlt (
+               (VOID *)(UINTN)BmpAddr,
+               BmpSize,
+               &Blt,
+               &GopBltSize,
+               (UINTN *)&(Image->Height),
+               (UINTN *)&(Image->Width)
+               );
+
+    if (EFI_ERROR (Status)) {
+      return Status;
+    }
+
+    Image->Bitmap = Blt;
+
+    return Status;
+  }
+
+  // No logo in CBMEM, fallback to the FFS or builtin logo
   *Attribute = mLogos[Current].Attribute;
   *OffsetX   = mLogos[Current].OffsetX;
   *OffsetY   = mLogos[Current].OffsetY;

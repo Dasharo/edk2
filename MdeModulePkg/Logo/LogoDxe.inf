@@ -40,10 +40,13 @@
   LogoImageId.c
 
 [Packages]
+  DasharoPayloadPkg/DasharoPayloadPkg.dec
   MdeModulePkg/MdeModulePkg.dec
   MdePkg/MdePkg.dec
+  UefiPayloadPkg/UefiPayloadPkg.dec
 
 [LibraryClasses]
+  BlParseLib
   BmpSupportLib
   DebugLib
   DxeServicesLib
