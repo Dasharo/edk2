@@ -2396,6 +2396,13 @@
   # @Prompt Logo FFS file GUID.
   gEfiMdeModulePkgTokenSpaceGuid.PcdLogoFileGuid|{0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}|VOID*|0x1000002C
 
+  ## Controls whether to scan ESP partitions to detect pre-installed OSes and create boot options
+  # from it.
+  #   TRUE  - Create boot options for pre-installed OSes.<BR>
+  #   FALSE - Do not create boot options for pre-installed OSes.
+  # @Prompt Create boot options for pre-installed OSes.
+  gEfiMdeModulePkgTokenSpaceGuid.PcdCreatePreInstalledBootOptions|FALSE|BOOLEAN|0x0001DA00
+
 [PcdsPatchableInModule]
   ## Specify memory size with page number for PEI code when
   #  Loading Module at Fixed Address feature is enabled.
