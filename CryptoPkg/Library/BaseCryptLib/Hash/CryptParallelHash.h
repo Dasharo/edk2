@@ -24,6 +24,7 @@ http://creativecommons.org/publicdomain/zero/1.0/
 #pragma once
 
 #include "InternalCryptLib.h"
+#include <stdint.h>
 
 #define KECCAK1600_WIDTH  1600
 
