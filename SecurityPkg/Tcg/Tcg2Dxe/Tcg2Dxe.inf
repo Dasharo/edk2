@@ -67,6 +67,7 @@
   PeCoffLib
   Tpm2HelpLib
   DasharoVariablesLib
+  TpmMeasurementLib
 
 [Guids]
   ## SOMETIMES_CONSUMES     ## Variable:L"SecureBoot"
