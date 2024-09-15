@@ -178,16 +178,15 @@ GetImage (
                (UINTN *)&(Image->Width)
                );
 
-    if (EFI_ERROR (Status)) {
+    if (!EFI_ERROR (Status)) {
+      Image->Bitmap = Blt;
       return Status;
     }
 
-    Image->Bitmap = Blt;
-
-    return Status;
+    DEBUG ((DEBUG_ERROR, "Failed to translate logo image: %r\n", Status));
   }
 
-  // No logo in CBMEM, fallback to the FFS or builtin logo
+  // No or bad logo in CBMEM, fallback to the FFS or builtin logo
   *Attribute = mLogos[Current].Attribute;
   *OffsetX   = mLogos[Current].OffsetX;
   *OffsetY   = mLogos[Current].OffsetY;
