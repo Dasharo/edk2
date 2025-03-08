@@ -25,7 +25,7 @@
   Hash/CryptSha1.c
   Hash/CryptSha256.c
   Hash/CryptSha512.c
-  Hash/CryptSm3.c
+  Hash/CryptSm3Null.c
   Hash/CryptParallelHashNull.c
   Hmac/CryptHmac.c
   Kdf/CryptHkdf.c
@@ -53,7 +53,6 @@
   Pk/CryptEcNull.c
   Rand/CryptRand.c
   SysCall/CrtWrapper.c
-  SysCall/UnitTestHostCrtWrapper.c
 
 [Packages]
   MdePkg/MdePkg.dec
@@ -66,7 +65,6 @@
   UefiRuntimeServicesTableLib
   DebugLib
   MbedTlsLib
-  OpensslLib
   PrintLib
   RngLib
 
