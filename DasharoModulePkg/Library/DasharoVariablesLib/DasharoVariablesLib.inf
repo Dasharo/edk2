@@ -90,6 +90,7 @@
   gDasharoSystemFeaturesTokenSpaceGuid.PcdDgpuOnlyAvailable
   gDasharoSystemFeaturesTokenSpaceGuid.PcdShowMemorySpdProfileOption
   gDasharoSystemFeaturesTokenSpaceGuid.PcdShowMemoryIbeccOption
+  gDasharoSystemFeaturesTokenSpaceGuid.PcdPowerMenuShowBatteryBoostOption
   gEfiMdePkgTokenSpaceGuid.PcdFastBootFeatureEnabled
   gEfiMdePkgTokenSpaceGuid.PcdQuietBootFeatureEnabled
   gDasharoPayloadPkgTokenSpaceGuid.PcdLoadOptionRoms

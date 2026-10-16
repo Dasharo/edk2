@@ -997,6 +997,15 @@ formset
         endcheckbox;
     endif;
 
+    disableif ideqval FeaturesData.PowerMenuShowBatteryBoost == 0;
+      checkbox varid  = FeaturesData.BatteryBoost,
+               questionid = BATTERY_BOOST_QUESTION_ID,
+               prompt = STRING_TOKEN(STR_BATTERY_BOOST_PROMPT),
+               help   = STRING_TOKEN(STR_BATTERY_BOOST_HELP),
+               flags  = RESET_REQUIRED,
+      endcheckbox;
+    endif;
+
     subtitle text = STRING_TOKEN(STR_EMPTY_STRING);
     subtitle text = STRING_TOKEN(STR_EMPTY_STRING);
     subtitle text = STRING_TOKEN(STR_EXIT_STRING);

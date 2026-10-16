@@ -96,6 +96,7 @@
   gDasharoSystemFeaturesTokenSpaceGuid.PcdSmmBwpDefaultState|FALSE|BOOLEAN|0x000000036
   gDasharoSystemFeaturesTokenSpaceGuid.PcdIommuDefaultState|FALSE|BOOLEAN|0x000000037
   gDasharoSystemFeaturesTokenSpaceGuid.PcdPowerMenuCustomFanCurve|FALSE|BOOLEAN|0x000000038
+  gDasharoSystemFeaturesTokenSpaceGuid.PcdPowerMenuShowBatteryBoostOption|FALSE|BOOLEAN|0x000000039
 
 [PcdsFixedAtBuild,PcdsPatchableInModule,PcdsDynamic,PcdsDynamicEx]
   ## Indicate whether the password is cleared.

@@ -313,6 +313,7 @@ DasharoSystemFeaturesUiLibConstructor (
   PRIVATE_DATA(PowerMenuShowUsbPower) = FixedPcdGetBool (PcdPowerMenuShowUsbPowerOption);
   PRIVATE_DATA(PowerMenuShowRenderStandby) = FixedPcdGetBool (PcdPowerMenuShowRenderStandbyOption);
   PRIVATE_DATA(PowerMenuShowDGPUPower) = FixedPcdGetBool (PcdPowerMenuShowDGPUPowerOption);
+  PRIVATE_DATA(PowerMenuShowBatteryBoost) = FixedPcdGetBool (PcdPowerMenuShowBatteryBoostOption);
   PRIVATE_DATA(DgpuOnlyAvailable) = FixedPcdGetBool (PcdDgpuOnlyAvailable);
   PRIVATE_DATA(IntelMeMenuShowCbntStatus) = FixedPcdGetBool (PcdIntelMeMenuShowCbntStatus);
   PRIVATE_DATA(ShowMemorySpdProfile) = FixedPcdGetBool(PcdShowMemorySpdProfileOption);
@@ -376,6 +377,7 @@ DasharoSystemFeaturesUiLibConstructor (
                                   FixedPcdGetBool (PcdPowerMenuShowUsbPowerOption) ||
                                   FixedPcdGetBool (PcdPowerMenuShowDGPUPowerOption) ||
                                   FixedPcdGetBool (PcdPowerMenuShowRenderStandbyOption) ||
+                                  FixedPcdGetBool (PcdPowerMenuShowBatteryBoostOption) ||
                                   (FixedPcdGet8 (PcdDefaultPowerFailureState) != POWER_FAILURE_STATE_HIDDEN);
 
   if (PRIVATE_DATA(ShowCpuMenu))
@@ -448,6 +450,7 @@ DasharoSystemFeaturesUiLibConstructor (
   LOAD_VAR (DASHARO_VAR_DGPU_STATE, DGPUState);
   LOAD_VAR (DASHARO_VAR_STM, StmEnable);
   LOAD_VAR (DASHARO_VAR_RENDER_STANDBY, RenderStandby);
+  LOAD_VAR (DASHARO_VAR_BATTERY_BOOST, BatteryBoost);
 
 #undef LOAD_VAR
 
@@ -747,6 +750,7 @@ DasharoSystemFeaturesRouteConfig (
     STORE_VAR_IF (DASHARO_VAR_USB_PORT_POWER, UsbPortPower, FixedPcdGetBool (PcdPowerMenuShowUsbPowerOption));
     STORE_VAR_IF (DASHARO_VAR_DGPU_STATE, DGPUState, FixedPcdGetBool (PcdPowerMenuShowDGPUPowerOption));
     STORE_VAR_IF (DASHARO_VAR_RENDER_STANDBY, RenderStandby, FixedPcdGetBool (PcdPowerMenuShowRenderStandbyOption));
+    STORE_VAR_IF (DASHARO_VAR_BATTERY_BOOST, BatteryBoost, FixedPcdGetBool (PcdPowerMenuShowBatteryBoostOption));
   }
 
   if (FixedPcdGetBool (PcdShowPciMenu)) {
