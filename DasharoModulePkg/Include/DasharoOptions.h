@@ -15,6 +15,7 @@ SPDX-License-Identifier: BSD-2-Clause-Patent
 //
 
 // Settings
+#define DASHARO_VAR_BATTERY_BOOST                 L"BatteryBoost"
 #define DASHARO_VAR_BATTERY_CONFIG                L"BatteryConfig"
 #define DASHARO_VAR_BOOT_MANAGER_ENABLED          L"BootManagerEnabled"
 #define DASHARO_VAR_CORE_ACTIVE_COUNT             L"CoreActiveCount"

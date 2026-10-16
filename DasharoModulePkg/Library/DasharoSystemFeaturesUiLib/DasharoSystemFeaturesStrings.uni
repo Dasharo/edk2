@@ -209,6 +209,9 @@
 #string STR_USB_PORTS_POWER_ON_WHEN_POWERED     #language en-US "While System is On"
 #string STR_USB_PORTS_POWER_ALWAYS_ON           #language en-US "Always On"
 
+#string STR_BATTERY_BOOST_PROMPT      #language en-US "Battery boost"
+#string STR_BATTERY_BOOST_HELP        #language en-US "Allows the battery to supplement the AC adapter during short bursts of high load, so the CPU is not throttled to the adapter limit. Boost is automatically disabled when the battery charge is low (about 20%) to avoid discharging the battery while the AC adapter is connected."
+
 #string STR_DGPU_ENABLE_POWER_PROMPT    #language en-US "Hybrid Graphics Mode"
 #string STR_DGPU_ENABLE_POWER_HELP      #language en-US "Select NVIDIA Optimus to enable both GPUs and leave power management to the OS driver. Select iGPU only for maximum power saving. Select dGPU only for maximum performance and Linux compatibility."
 #string STR_DGPU_ENABLE_POWER_NVIDIA_OPTIMUS    #language en-US "NVIDIA Optimus"

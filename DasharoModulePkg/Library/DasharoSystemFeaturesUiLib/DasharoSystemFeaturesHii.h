@@ -151,6 +151,7 @@ typedef struct {
   BOOLEAN  PowerMenuShowUsbPower;
   BOOLEAN  PowerMenuShowRenderStandby;
   BOOLEAN  PowerMenuShowDGPUPower;
+  BOOLEAN  PowerMenuShowBatteryBoost;
   BOOLEAN  DasharoEnterprise;
   BOOLEAN  SecurityMenuShowIommu;
   BOOLEAN  PciMenuShowResizeableBars;
@@ -210,6 +211,7 @@ typedef struct {
   UINT8                    UsbPortPower;
   BOOLEAN                  RenderStandby;
   UINT8                    DGPUState;
+  BOOLEAN                  BatteryBoost;
   BOOLEAN                  MemoryIbecc;
   BOOLEAN                  StmEnable;
   UINT8                    PcieBifurcation;
@@ -316,5 +318,6 @@ typedef struct {
 #define FAN_POINT4_TEMP_QUESTION_ID          0x8026
 #define FAN_POINT4_DUTY_QUESTION_ID          0x8027
 #define BATTERY_PROFILE_QUESTION_ID          0x8019
+#define BATTERY_BOOST_QUESTION_ID            0x801A
 
 #endif
