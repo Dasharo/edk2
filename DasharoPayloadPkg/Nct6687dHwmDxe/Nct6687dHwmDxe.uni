@@ -1,0 +1,15 @@
+// /** @file
+// NCT6687D hardware monitor and fan control setup module.
+//
+// Copyright (c) 2026, 3mdeb Sp. z o.o. All rights reserved.<BR>
+//
+// SPDX-License-Identifier: BSD-2-Clause-Patent
+//
+// **/
+
+
+#string STR_MODULE_ABSTRACT
+#language en-US "NCT6687D hardware monitor and fan control setup module."
+
+#string STR_MODULE_DESCRIPTION
+#language en-US "Detects the board through SMBIOS, applies the user fan curves to the Nuvoton NCT6687D EC and publishes a setup form with the sensor readings and the fan configuration."

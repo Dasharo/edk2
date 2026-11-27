@@ -1,0 +1,124 @@
+// *++
+//
+//  Copyright (c) 2026, 3mdeb Sp. z o.o. All rights reserved.<BR>
+//  SPDX-License-Identifier: BSD-2-Clause-Patent
+//
+//  Module Name:
+//
+//   Nct6687dHwmStrings.uni
+//
+//  Abstract:
+//
+//    String definitions for the NCT6687D hardware monitor and fan control.
+//    Strings marked "set at runtime" are replaced with board specific labels
+//    by the driver.
+//
+// --*/
+
+/=#
+
+#langdef en-US "English"
+
+#string STR_EMPTY                     #language en-US  ""
+
+#string STR_FORMSET_TITLE             #language en-US  "NCT6687D Hardware Monitor Settings"
+#string STR_FORMSET_HELP              #language en-US  "Shows temperatures, fan speeds and voltages reported by the Nuvoton NC6687D Super I/O and allows changing the fan curves."
+
+#string STR_BOARD_PROMPT              #language en-US  "Board"
+#string STR_BOARD_VALUE               #language en-US  ""
+#string STR_CHIP_PROMPT               #language en-US  "Hardware monitor"
+#string STR_CHIP_VALUE                #language en-US  ""
+#string STR_EC_FW_VERSION_PROMPT      #language en-US  "EC firmware version"
+#string STR_EC_FW_VERSION_VALUE       #language en-US  ""
+#string STR_EC_FW_DATE_PROMPT         #language en-US  "EC firmware build date"
+#string STR_EC_FW_DATE_VALUE          #language en-US  ""
+
+#string STR_SENSORS_FORM_TITLE        #language en-US  "Sensor Readings"
+#string STR_SENSORS_FORM_HELP         #language en-US  "Current temperatures, fan speeds, fan duty cycles and voltages. The values are refreshed every second."
+
+#string STR_TEMPS_SUBTITLE            #language en-US  "Temperatures (C)"
+#string STR_FAN_RPM_SUBTITLE          #language en-US  "Fan speeds (RPM)"
+#string STR_FAN_DUTY_SUBTITLE         #language en-US  "Fan duty cycles (%)"
+#string STR_FAN_RPM_PROMPT            #language en-US  "Speed (RPM)"
+#string STR_FAN_DUTY_PROMPT           #language en-US  "Duty cycle (%)"
+#string STR_FAN_CURRENT_SUBTITLE      #language en-US  "Current state"
+#string STR_FAN_SETTINGS_SUBTITLE     #language en-US  "Settings (take effect when saved)"
+#string STR_VOLTS_SUBTITLE            #language en-US  "Voltages (mV)"
+
+#string STR_TEMP_READ_HELP            #language en-US  "Current temperature in degrees Celsius."
+#string STR_FAN_RPM_HELP              #language en-US  "Current fan speed in revolutions per minute. 0 means that no fan is connected or the fan is stopped."
+#string STR_FAN_DUTY_HELP             #language en-US  "Current PWM duty cycle driven to the fan, in percent."
+#string STR_VOLT_READ_HELP            #language en-US  "Current voltage in millivolts."
+
+#string STR_FAN_CONTROL_SUBTITLE      #language en-US  "Fan Control"
+#string STR_FAN_GOTO_HELP             #language en-US  "Configure how the fan connected to this header is controlled."
+#string STR_FAN_DEFAULTS_NOTE         #language en-US  "Use F9 to restore the board default fan curves."
+
+#string STR_FAN_MODE_PROMPT           #language en-US  "Control mode"
+#string STR_FAN_MODE_HELP             #language en-US  "Fan curve: the duty cycle follows the selected temperature according to the 7-point curve below.\n\n"
+                                                         "Fixed duty: the fan always runs with the configured duty cycle."
+#string STR_FAN_MODE_CURVE            #language en-US  "Fan curve"
+#string STR_FAN_MODE_MANUAL           #language en-US  "Fixed duty"
+
+#string STR_FAN_MANUAL_PROMPT         #language en-US  "Duty cycle (%)"
+#string STR_FAN_MANUAL_HELP           #language en-US  "Fixed PWM duty cycle in percent. Setting a low value may stop the fan."
+
+#string STR_FAN_TEMP_SRC_PROMPT       #language en-US  "Temperature source"
+#string STR_FAN_TEMP_SRC_HELP         #language en-US  "Temperature sensor that drives the fan curve."
+
+#string STR_CURVE_SUBTITLE            #language en-US  "Fan curve points"
+#string STR_CURVE_TEMP_HELP           #language en-US  "Temperature of this curve point in degrees Celsius. Must not be lower than the temperature of the previous point."
+#string STR_CURVE_DUTY_HELP           #language en-US  "Duty cycle in percent applied when the temperature reaches this point. Must not be lower than the duty cycle of the previous point."
+#string STR_CURVE_TEMP_ERROR          #language en-US  "Fan curve temperatures must not decrease from one point to the next."
+#string STR_CURVE_DUTY_ERROR          #language en-US  "Fan curve duty cycles must not decrease from one point to the next."
+
+#string STR_CURVE_TEMP_0              #language en-US  "Point 1 temperature (C)"
+#string STR_CURVE_DUTY_0              #language en-US  "Point 1 duty cycle (%)"
+#string STR_CURVE_TEMP_1              #language en-US  "Point 2 temperature (C)"
+#string STR_CURVE_DUTY_1              #language en-US  "Point 2 duty cycle (%)"
+#string STR_CURVE_TEMP_2              #language en-US  "Point 3 temperature (C)"
+#string STR_CURVE_DUTY_2              #language en-US  "Point 3 duty cycle (%)"
+#string STR_CURVE_TEMP_3              #language en-US  "Point 4 temperature (C)"
+#string STR_CURVE_DUTY_3              #language en-US  "Point 4 duty cycle (%)"
+#string STR_CURVE_TEMP_4              #language en-US  "Point 5 temperature (C)"
+#string STR_CURVE_DUTY_4              #language en-US  "Point 5 duty cycle (%)"
+#string STR_CURVE_TEMP_5              #language en-US  "Point 6 temperature (C)"
+#string STR_CURVE_DUTY_5              #language en-US  "Point 6 duty cycle (%)"
+#string STR_CURVE_TEMP_6              #language en-US  "Point 7 temperature (C)"
+#string STR_CURVE_DUTY_6              #language en-US  "Point 7 duty cycle (%)"
+
+//
+// Set at runtime
+//
+#string STR_FAN_NAME_0                #language en-US  "Fan 1"
+#string STR_FAN_NAME_1                #language en-US  "Fan 2"
+#string STR_FAN_NAME_2                #language en-US  "Fan 3"
+#string STR_FAN_NAME_3                #language en-US  "Fan 4"
+#string STR_FAN_NAME_4                #language en-US  "Fan 5"
+#string STR_FAN_NAME_5                #language en-US  "Fan 6"
+#string STR_FAN_NAME_6                #language en-US  "Fan 7"
+#string STR_FAN_NAME_7                #language en-US  "Fan 8"
+
+#string STR_TEMP_NAME_0               #language en-US  "Temperature 1"
+#string STR_TEMP_NAME_1               #language en-US  "Temperature 2"
+#string STR_TEMP_NAME_2               #language en-US  "Temperature 3"
+#string STR_TEMP_NAME_3               #language en-US  "Temperature 4"
+#string STR_TEMP_NAME_4               #language en-US  "Temperature 5"
+#string STR_TEMP_NAME_5               #language en-US  "Temperature 6"
+#string STR_TEMP_NAME_6               #language en-US  "Temperature 7"
+#string STR_TEMP_NAME_7               #language en-US  "Temperature 8"
+
+#string STR_VOLT_NAME_0               #language en-US  "Voltage 1"
+#string STR_VOLT_NAME_1               #language en-US  "Voltage 2"
+#string STR_VOLT_NAME_2               #language en-US  "Voltage 3"
+#string STR_VOLT_NAME_3               #language en-US  "Voltage 4"
+#string STR_VOLT_NAME_4               #language en-US  "Voltage 5"
+#string STR_VOLT_NAME_5               #language en-US  "Voltage 6"
+#string STR_VOLT_NAME_6               #language en-US  "Voltage 7"
+#string STR_VOLT_NAME_7               #language en-US  "Voltage 8"
+#string STR_VOLT_NAME_8               #language en-US  "Voltage 9"
+#string STR_VOLT_NAME_9               #language en-US  "Voltage 10"
+#string STR_VOLT_NAME_10              #language en-US  "Voltage 11"
+#string STR_VOLT_NAME_11              #language en-US  "Voltage 12"
+#string STR_VOLT_NAME_12              #language en-US  "Voltage 13"
+#string STR_VOLT_NAME_13              #language en-US  "Voltage 14"

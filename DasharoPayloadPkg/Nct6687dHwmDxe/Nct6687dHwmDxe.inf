@@ -1,0 +1,64 @@
+## @file
+#  Hardware monitor and fan control setup page for boards with the Nuvoton
+#  NCT6687D Super I/O. Detects the board through SMBIOS, applies the user fan
+#  curves to the EC and shows the sensor readings.
+#
+#  Copyright (c) 2026, 3mdeb Sp. z o.o. All rights reserved.<BR>
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+#
+##
+
+[Defines]
+  INF_VERSION                    = 0x00010017
+  BASE_NAME                      = Nct6687dHwmDxe
+  MODULE_UNI_FILE                = Nct6687dHwmDxe.uni
+  FILE_GUID                      = 2E7B1F43-9C6A-4D85-A0E2-5B8C4F17D3A9
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = Nct6687dHwmDxeEntryPoint
+
+#
+#  VALID_ARCHITECTURES           = IA32 X64
+#
+
+[Sources]
+  Nct6687dBoards.c
+  Nct6687dHwm.c
+  Nct6687dHwm.h
+  Nct6687dHwmDxe.c
+  Nct6687dHwmStrings.uni
+  Nct6687dHwmVfr.vfr
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  DasharoPayloadPkg/DasharoPayloadPkg.dec
+
+[LibraryClasses]
+  BaseLib
+  BaseMemoryLib
+  DebugLib
+  DevicePathLib
+  HiiLib
+  IoLib
+  MemoryAllocationLib
+  PrintLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+  UefiRuntimeServicesTableLib
+
+[Guids]
+  gEfiHiiPlatformSetupFormsetGuid               ## CONSUMES ## GUID
+
+[Protocols]
+  gEfiDevicePathProtocolGuid                    ## PRODUCES
+  gEfiHiiConfigAccessProtocolGuid               ## PRODUCES
+  gEfiHiiConfigRoutingProtocolGuid              ## CONSUMES
+  gEfiSmbiosProtocolGuid                        ## CONSUMES
+
+[Depex]
+  gEfiSmbiosProtocolGuid             AND
+  gEfiHiiDatabaseProtocolGuid        AND
+  gEfiHiiConfigRoutingProtocolGuid   AND
+  gEfiVariableArchProtocolGuid       AND
+  gEfiVariableWriteArchProtocolGuid

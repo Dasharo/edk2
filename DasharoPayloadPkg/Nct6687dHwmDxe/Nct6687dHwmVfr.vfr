@@ -1,0 +1,294 @@
+///** @file
+//
+//  Formset for the NCT6687D hardware monitor and fan control.
+//
+//  Copyright (c) 2026, 3mdeb Sp. z o.o. All rights reserved.<BR>
+//
+//  SPDX-License-Identifier: BSD-2-Clause-Patent
+//
+//  Per-fan and per-sensor entries are generated with preprocessor macros.
+//  Form and question IDs have to be numeric literals in VFR, so they are
+//  built by token pasting and must match the NCT6687D_QID_* and
+//  NCT6687D_HWM_FORM_* definitions in Nct6687dHwmGuid.h:
+//    fan form           0x1N
+//    fan readings       0x210N (RPM), 0x220N (duty)
+//    fan control form
+//    readings           0x240N (RPM), 0x250N (duty)
+//    fan question       0x1NFF   (N = fan index, FF = NCT6687D_QID_FIELD_*)
+//  Strings that differ between instances are passed as macro arguments in
+//  full STRING_TOKEN() form, so that the build tools see them referenced.
+//  Do not use line comments inside the macro bodies.
+//
+//**/
+
+#include <Uefi/UefiMultiPhase.h>
+#include <Guid/HiiPlatformSetupFormset.h>
+#include <Guid/Nct6687dHwmGuid.h>
+
+#define CURVE_POINT_FIRST(N, P, TF, DF, TPROMPT, DPROMPT) \
+  numeric name = Fan##N##T##P, \
+    varid = HwmData.Config.Fan[N].Temp[P], \
+    questionid = 0x1##N##TF, \
+    prompt = TPROMPT, \
+    help = STRING_TOKEN(STR_CURVE_TEMP_HELP), \
+    flags = INTERACTIVE, \
+    minimum = 0, \
+    maximum = 127, \
+    step = 1, \
+  endnumeric; \
+  numeric name = Fan##N##D##P, \
+    varid = HwmData.Config.Fan[N].Duty[P], \
+    questionid = 0x1##N##DF, \
+    prompt = DPROMPT, \
+    help = STRING_TOKEN(STR_CURVE_DUTY_HELP), \
+    flags = INTERACTIVE, \
+    minimum = 0, \
+    maximum = 100, \
+    step = 1, \
+  endnumeric;
+
+#define CURVE_POINT(N, P, PREV, TF, DF, TPROMPT, DPROMPT) \
+  numeric name = Fan##N##T##P, \
+    varid = HwmData.Config.Fan[N].Temp[P], \
+    questionid = 0x1##N##TF, \
+    prompt = TPROMPT, \
+    help = STRING_TOKEN(STR_CURVE_TEMP_HELP), \
+    flags = INTERACTIVE, \
+    minimum = 0, \
+    maximum = 127, \
+    step = 1, \
+    inconsistentif prompt = STRING_TOKEN(STR_CURVE_TEMP_ERROR), \
+      questionref(Fan##N##T##P) < questionref(Fan##N##T##PREV) \
+    endif; \
+    nosubmitif prompt = STRING_TOKEN(STR_CURVE_TEMP_ERROR), \
+      questionref(Fan##N##T##P) < questionref(Fan##N##T##PREV) \
+    endif; \
+  endnumeric; \
+  numeric name = Fan##N##D##P, \
+    varid = HwmData.Config.Fan[N].Duty[P], \
+    questionid = 0x1##N##DF, \
+    prompt = DPROMPT, \
+    help = STRING_TOKEN(STR_CURVE_DUTY_HELP), \
+    flags = INTERACTIVE, \
+    minimum = 0, \
+    maximum = 100, \
+    step = 1, \
+    inconsistentif prompt = STRING_TOKEN(STR_CURVE_DUTY_ERROR), \
+      questionref(Fan##N##D##P) < questionref(Fan##N##D##PREV) \
+    endif; \
+    nosubmitif prompt = STRING_TOKEN(STR_CURVE_DUTY_ERROR), \
+      questionref(Fan##N##D##P) < questionref(Fan##N##D##PREV) \
+    endif; \
+  endnumeric;
+
+#define TEMP_SRC_OPTION(T, NAME) \
+  suppressif ideqval HwmData.TempPresent[T] == 0; \
+    option text = NAME, value = T, flags = 0; \
+  endif;
+
+#define FAN_FORM(N, NAME) \
+  form formid = 0x1##N, \
+    title = NAME; \
+    subtitle text = STRING_TOKEN(STR_FAN_CURRENT_SUBTITLE); \
+    READING(HwmData.FanPresent[N], 0x240##N, STRING_TOKEN(STR_FAN_RPM_PROMPT), STRING_TOKEN(STR_FAN_RPM_HELP)) \
+    READING(HwmData.FanPresent[N], 0x250##N, STRING_TOKEN(STR_FAN_DUTY_PROMPT), STRING_TOKEN(STR_FAN_DUTY_HELP)) \
+    subtitle text = STRING_TOKEN(STR_EMPTY); \
+    subtitle text = STRING_TOKEN(STR_FAN_SETTINGS_SUBTITLE); \
+    oneof varid = HwmData.Config.Fan[N].Mode, \
+      questionid = 0x1##N##00, \
+      prompt = STRING_TOKEN(STR_FAN_MODE_PROMPT), \
+      help = STRING_TOKEN(STR_FAN_MODE_HELP), \
+      flags = INTERACTIVE, \
+      option text = STRING_TOKEN(STR_FAN_MODE_CURVE), value = NCT6687D_FAN_MODE_CURVE, flags = DEFAULT; \
+      option text = STRING_TOKEN(STR_FAN_MODE_MANUAL), value = NCT6687D_FAN_MODE_MANUAL, flags = 0; \
+    endoneof; \
+    suppressif ideqval HwmData.Config.Fan[N].Mode == NCT6687D_FAN_MODE_CURVE; \
+      numeric varid = HwmData.Config.Fan[N].ManualDuty, \
+        questionid = 0x1##N##01, \
+        prompt = STRING_TOKEN(STR_FAN_MANUAL_PROMPT), \
+        help = STRING_TOKEN(STR_FAN_MANUAL_HELP), \
+        flags = INTERACTIVE, \
+        minimum = 0, \
+        maximum = 100, \
+        step = 1, \
+      endnumeric; \
+    endif; \
+    suppressif ideqval HwmData.Config.Fan[N].Mode == NCT6687D_FAN_MODE_MANUAL; \
+      oneof varid = HwmData.Config.Fan[N].TempSource, \
+        questionid = 0x1##N##02, \
+        prompt = STRING_TOKEN(STR_FAN_TEMP_SRC_PROMPT), \
+        help = STRING_TOKEN(STR_FAN_TEMP_SRC_HELP), \
+        flags = INTERACTIVE, \
+        TEMP_SRC_OPTION(0, STRING_TOKEN(STR_TEMP_NAME_0)) \
+        TEMP_SRC_OPTION(1, STRING_TOKEN(STR_TEMP_NAME_1)) \
+        TEMP_SRC_OPTION(2, STRING_TOKEN(STR_TEMP_NAME_2)) \
+        TEMP_SRC_OPTION(3, STRING_TOKEN(STR_TEMP_NAME_3)) \
+        TEMP_SRC_OPTION(4, STRING_TOKEN(STR_TEMP_NAME_4)) \
+        TEMP_SRC_OPTION(5, STRING_TOKEN(STR_TEMP_NAME_5)) \
+        TEMP_SRC_OPTION(6, STRING_TOKEN(STR_TEMP_NAME_6)) \
+        TEMP_SRC_OPTION(7, STRING_TOKEN(STR_TEMP_NAME_7)) \
+      endoneof; \
+      subtitle text = STRING_TOKEN(STR_EMPTY); \
+      subtitle text = STRING_TOKEN(STR_CURVE_SUBTITLE); \
+      CURVE_POINT_FIRST(N, 0, 03, 0A, STRING_TOKEN(STR_CURVE_TEMP_0), STRING_TOKEN(STR_CURVE_DUTY_0)) \
+      CURVE_POINT(N, 1, 0, 04, 0B, STRING_TOKEN(STR_CURVE_TEMP_1), STRING_TOKEN(STR_CURVE_DUTY_1)) \
+      CURVE_POINT(N, 2, 1, 05, 0C, STRING_TOKEN(STR_CURVE_TEMP_2), STRING_TOKEN(STR_CURVE_DUTY_2)) \
+      CURVE_POINT(N, 3, 2, 06, 0D, STRING_TOKEN(STR_CURVE_TEMP_3), STRING_TOKEN(STR_CURVE_DUTY_3)) \
+      CURVE_POINT(N, 4, 3, 07, 0E, STRING_TOKEN(STR_CURVE_TEMP_4), STRING_TOKEN(STR_CURVE_DUTY_4)) \
+      CURVE_POINT(N, 5, 4, 08, 0F, STRING_TOKEN(STR_CURVE_TEMP_5), STRING_TOKEN(STR_CURVE_DUTY_5)) \
+      CURVE_POINT(N, 6, 5, 09, 10, STRING_TOKEN(STR_CURVE_TEMP_6), STRING_TOKEN(STR_CURVE_DUTY_6)) \
+    endif; \
+  endform;
+
+#define FAN_GOTO(N, NAME) \
+  suppressif ideqval HwmData.FanPresent[N] == 0; \
+    goto 0x1##N, \
+      prompt = NAME, \
+      help = STRING_TOKEN(STR_FAN_GOTO_HELP); \
+  endif;
+
+#define READING(PRESENT, QID, NAME, HELP) \
+  suppressif ideqval PRESENT == 0; \
+    numeric questionid = QID, \
+      prompt = NAME, \
+      help = HELP, \
+      flags = INTERACTIVE | READ_ONLY | NUMERIC_SIZE_2 | DISPLAY_UINT_DEC, \
+      minimum = 0, \
+      maximum = 0xFFFF, \
+      step = 0, \
+      refresh interval = 1 \
+    endnumeric; \
+  endif;
+
+#define TEMP_READING(I, QID, NAME) \
+  READING(HwmData.TempPresent[I], QID, NAME, STRING_TOKEN(STR_TEMP_READ_HELP))
+#define FAN_RPM_READING(I, QID, NAME) \
+  READING(HwmData.FanPresent[I], QID, NAME, STRING_TOKEN(STR_FAN_RPM_HELP))
+#define FAN_DUTY_READING(I, QID, NAME) \
+  READING(HwmData.FanPresent[I], QID, NAME, STRING_TOKEN(STR_FAN_DUTY_HELP))
+#define VOLT_READING(I, QID, NAME) \
+  READING(HwmData.VoltPresent[I], QID, NAME, STRING_TOKEN(STR_VOLT_READ_HELP))
+
+formset
+  guid      = NCT6687D_HWM_FORMSET_GUID,
+  title     = STRING_TOKEN(STR_FORMSET_TITLE),
+  help      = STRING_TOKEN(STR_FORMSET_HELP),
+  classguid = EFI_HII_PLATFORM_SETUP_FORMSET_GUID,
+
+  varstore NCT6687D_HWM_FORM_DATA,
+    varid = 0x1,
+    name  = HwmData,
+    guid  = NCT6687D_HWM_FORMSET_GUID;
+
+  form formid = NCT6687D_HWM_FORM_MAIN,
+    title = STRING_TOKEN(STR_FORMSET_TITLE);
+
+    grayoutif TRUE;
+      text
+        help  = STRING_TOKEN(STR_EMPTY),
+        text  = STRING_TOKEN(STR_BOARD_PROMPT),
+        text  = STRING_TOKEN(STR_BOARD_VALUE);
+
+      text
+        help  = STRING_TOKEN(STR_EMPTY),
+        text  = STRING_TOKEN(STR_CHIP_PROMPT),
+        text  = STRING_TOKEN(STR_CHIP_VALUE);
+
+      text
+        help  = STRING_TOKEN(STR_EMPTY),
+        text  = STRING_TOKEN(STR_EC_FW_VERSION_PROMPT),
+        text  = STRING_TOKEN(STR_EC_FW_VERSION_VALUE);
+
+      text
+        help  = STRING_TOKEN(STR_EMPTY),
+        text  = STRING_TOKEN(STR_EC_FW_DATE_PROMPT),
+        text  = STRING_TOKEN(STR_EC_FW_DATE_VALUE);
+    endif;
+
+    subtitle text = STRING_TOKEN(STR_EMPTY);
+
+    goto NCT6687D_HWM_FORM_SENSORS,
+      prompt = STRING_TOKEN(STR_SENSORS_FORM_TITLE),
+      help   = STRING_TOKEN(STR_SENSORS_FORM_HELP);
+
+    subtitle text = STRING_TOKEN(STR_EMPTY);
+    subtitle text = STRING_TOKEN(STR_FAN_CONTROL_SUBTITLE);
+
+    FAN_GOTO(0, STRING_TOKEN(STR_FAN_NAME_0))
+    FAN_GOTO(1, STRING_TOKEN(STR_FAN_NAME_1))
+    FAN_GOTO(2, STRING_TOKEN(STR_FAN_NAME_2))
+    FAN_GOTO(3, STRING_TOKEN(STR_FAN_NAME_3))
+    FAN_GOTO(4, STRING_TOKEN(STR_FAN_NAME_4))
+    FAN_GOTO(5, STRING_TOKEN(STR_FAN_NAME_5))
+    FAN_GOTO(6, STRING_TOKEN(STR_FAN_NAME_6))
+    FAN_GOTO(7, STRING_TOKEN(STR_FAN_NAME_7))
+
+    subtitle text = STRING_TOKEN(STR_EMPTY);
+    subtitle text = STRING_TOKEN(STR_FAN_DEFAULTS_NOTE);
+
+  endform;
+
+  form formid = NCT6687D_HWM_FORM_SENSORS,
+    title = STRING_TOKEN(STR_SENSORS_FORM_TITLE);
+
+    subtitle text = STRING_TOKEN(STR_TEMPS_SUBTITLE);
+    TEMP_READING(0, 0x2000, STRING_TOKEN(STR_TEMP_NAME_0))
+    TEMP_READING(1, 0x2001, STRING_TOKEN(STR_TEMP_NAME_1))
+    TEMP_READING(2, 0x2002, STRING_TOKEN(STR_TEMP_NAME_2))
+    TEMP_READING(3, 0x2003, STRING_TOKEN(STR_TEMP_NAME_3))
+    TEMP_READING(4, 0x2004, STRING_TOKEN(STR_TEMP_NAME_4))
+    TEMP_READING(5, 0x2005, STRING_TOKEN(STR_TEMP_NAME_5))
+    TEMP_READING(6, 0x2006, STRING_TOKEN(STR_TEMP_NAME_6))
+    TEMP_READING(7, 0x2007, STRING_TOKEN(STR_TEMP_NAME_7))
+
+    subtitle text = STRING_TOKEN(STR_EMPTY);
+    subtitle text = STRING_TOKEN(STR_VOLTS_SUBTITLE);
+    VOLT_READING(0,  0x2300, STRING_TOKEN(STR_VOLT_NAME_0))
+    VOLT_READING(1,  0x2301, STRING_TOKEN(STR_VOLT_NAME_1))
+    VOLT_READING(2,  0x2302, STRING_TOKEN(STR_VOLT_NAME_2))
+    VOLT_READING(3,  0x2303, STRING_TOKEN(STR_VOLT_NAME_3))
+    VOLT_READING(4,  0x2304, STRING_TOKEN(STR_VOLT_NAME_4))
+    VOLT_READING(5,  0x2305, STRING_TOKEN(STR_VOLT_NAME_5))
+    VOLT_READING(6,  0x2306, STRING_TOKEN(STR_VOLT_NAME_6))
+    VOLT_READING(7,  0x2307, STRING_TOKEN(STR_VOLT_NAME_7))
+    VOLT_READING(8,  0x2308, STRING_TOKEN(STR_VOLT_NAME_8))
+    VOLT_READING(9,  0x2309, STRING_TOKEN(STR_VOLT_NAME_9))
+    VOLT_READING(10, 0x230A, STRING_TOKEN(STR_VOLT_NAME_10))
+    VOLT_READING(11, 0x230B, STRING_TOKEN(STR_VOLT_NAME_11))
+    VOLT_READING(12, 0x230C, STRING_TOKEN(STR_VOLT_NAME_12))
+    VOLT_READING(13, 0x230D, STRING_TOKEN(STR_VOLT_NAME_13))
+
+    subtitle text = STRING_TOKEN(STR_EMPTY);
+    subtitle text = STRING_TOKEN(STR_FAN_RPM_SUBTITLE);
+    FAN_RPM_READING(0, 0x2100, STRING_TOKEN(STR_FAN_NAME_0))
+    FAN_RPM_READING(1, 0x2101, STRING_TOKEN(STR_FAN_NAME_1))
+    FAN_RPM_READING(2, 0x2102, STRING_TOKEN(STR_FAN_NAME_2))
+    FAN_RPM_READING(3, 0x2103, STRING_TOKEN(STR_FAN_NAME_3))
+    FAN_RPM_READING(4, 0x2104, STRING_TOKEN(STR_FAN_NAME_4))
+    FAN_RPM_READING(5, 0x2105, STRING_TOKEN(STR_FAN_NAME_5))
+    FAN_RPM_READING(6, 0x2106, STRING_TOKEN(STR_FAN_NAME_6))
+    FAN_RPM_READING(7, 0x2107, STRING_TOKEN(STR_FAN_NAME_7))
+
+    subtitle text = STRING_TOKEN(STR_EMPTY);
+    subtitle text = STRING_TOKEN(STR_FAN_DUTY_SUBTITLE);
+    FAN_DUTY_READING(0, 0x2200, STRING_TOKEN(STR_FAN_NAME_0))
+    FAN_DUTY_READING(1, 0x2201, STRING_TOKEN(STR_FAN_NAME_1))
+    FAN_DUTY_READING(2, 0x2202, STRING_TOKEN(STR_FAN_NAME_2))
+    FAN_DUTY_READING(3, 0x2203, STRING_TOKEN(STR_FAN_NAME_3))
+    FAN_DUTY_READING(4, 0x2204, STRING_TOKEN(STR_FAN_NAME_4))
+    FAN_DUTY_READING(5, 0x2205, STRING_TOKEN(STR_FAN_NAME_5))
+    FAN_DUTY_READING(6, 0x2206, STRING_TOKEN(STR_FAN_NAME_6))
+    FAN_DUTY_READING(7, 0x2207, STRING_TOKEN(STR_FAN_NAME_7))
+
+  endform;
+
+  FAN_FORM(0, STRING_TOKEN(STR_FAN_NAME_0))
+  FAN_FORM(1, STRING_TOKEN(STR_FAN_NAME_1))
+  FAN_FORM(2, STRING_TOKEN(STR_FAN_NAME_2))
+  FAN_FORM(3, STRING_TOKEN(STR_FAN_NAME_3))
+  FAN_FORM(4, STRING_TOKEN(STR_FAN_NAME_4))
+  FAN_FORM(5, STRING_TOKEN(STR_FAN_NAME_5))
+  FAN_FORM(6, STRING_TOKEN(STR_FAN_NAME_6))
+  FAN_FORM(7, STRING_TOKEN(STR_FAN_NAME_7))
+
+endformset;

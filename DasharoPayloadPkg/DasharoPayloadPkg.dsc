@@ -124,6 +124,11 @@
   DEFINE PERFORMANCE_MEASUREMENT_ENABLE = FALSE
   DEFINE RAM_DISK_ENABLE                = FALSE
   DEFINE APU_CONFIG_ENABLE              = FALSE
+  #
+  # Hardware monitor and fan control setup page for the Nuvoton NCT6687D
+  # Super I/O (enabled by coreboot when CONFIG_SUPERIO_NUVOTON_NCT6687D=y).
+  #
+  DEFINE NCT6687D_HWM_ENABLE             = FALSE
   DEFINE USE_PLATFORM_GOP               = FALSE
   DEFINE USE_AMD_PLATFORM_GOP           = FALSE
   DEFINE USE_LAPTOP_LID_LIB             = FALSE
@@ -867,6 +872,10 @@ OrderedCollectionLib|MdePkg/Library/BaseOrderedCollectionRedBlackTreeLib/BaseOrd
 
 !if $(APU_CONFIG_ENABLE) == TRUE
   DasharoPayloadPkg/ApuConfigurationUi/ApuConfigurationUi.inf
+!endif
+
+!if $(NCT6687D_HWM_ENABLE) == TRUE
+  DasharoPayloadPkg/Nct6687dHwmDxe/Nct6687dHwmDxe.inf
 !endif
 
   UefiCpuPkg/CpuDxe/CpuDxe.inf

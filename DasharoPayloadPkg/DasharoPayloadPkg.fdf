@@ -406,6 +406,10 @@ INF DasharoPayloadPkg/GigabyteBmcSysInfoDxe/GigabyteBmcSysInfoDxe.inf
 INF DasharoPayloadPkg/ApuConfigurationUi/ApuConfigurationUi.inf
 !endif
 
+!if $(NCT6687D_HWM_ENABLE) == TRUE
+INF DasharoPayloadPkg/Nct6687dHwmDxe/Nct6687dHwmDxe.inf
+!endif
+
 #
 # Shell
 #
