@@ -63,6 +63,7 @@ SPDX-License-Identifier: BSD-2-Clause-Patent
 
 #define DASHARO_VAR_QUIET_BOOT   L"QuietBoot"
 #define DASHARO_VAR_FAST_BOOT    L"FastBoot"
+#define DASHARO_VAR_BOOT_ORDER_LOCK  L"BootOrderLock"
 
 //
 // Expected attributes of firmware update mode (FUM) variables. A variable with

@@ -2351,6 +2351,12 @@
   # @Prompt Enable quiet boot feature
   gEfiMdePkgTokenSpaceGuid.PcdQuietBootFeatureEnabled|FALSE|BOOLEAN|0x3000101B
 
+  ## If TRUE, enables the Boot Order Lock feature in the project and an option in
+  # Boot Maintenance Manager Menu. When the lock is turned on, the OS can't modify
+  # BootOrder, BootNext and Boot#### variables.
+  # @Prompt Enable boot order lock feature
+  gEfiMdePkgTokenSpaceGuid.PcdBootOrderLockFeatureEnabled|FALSE|BOOLEAN|0x3000101C
+
 [PcdsFixedAtBuild,PcdsPatchableInModule]
   ## Indicates the maximum length of unicode string used in the following
   #  BaseLib functions: StrLen(), StrSize(), StrCmp(), StrnCmp(), StrCpy(), StrnCpy()<BR><BR>

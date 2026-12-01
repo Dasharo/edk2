@@ -93,6 +93,7 @@
   gDasharoSystemFeaturesTokenSpaceGuid.PcdPowerMenuShowBatteryBoostOption
   gEfiMdePkgTokenSpaceGuid.PcdFastBootFeatureEnabled
   gEfiMdePkgTokenSpaceGuid.PcdQuietBootFeatureEnabled
+  gEfiMdePkgTokenSpaceGuid.PcdBootOrderLockFeatureEnabled
   gDasharoPayloadPkgTokenSpaceGuid.PcdLoadOptionRoms
   gDasharoSystemFeaturesTokenSpaceGuid.PcdShowSecurityStmOption
   gDasharoSystemFeaturesTokenSpaceGuid.PcdSmmBwpDefaultState

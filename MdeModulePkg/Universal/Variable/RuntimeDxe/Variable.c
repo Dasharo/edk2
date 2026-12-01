@@ -31,6 +31,8 @@ SPDX-License-Identifier: BSD-2-Clause-Patent
 #include "VariableParsing.h"
 #include "VariableRuntimeCache.h"
 
+#include <DasharoOptions.h>
+
 VARIABLE_MODULE_GLOBAL  *mVariableModuleGlobal;
 
 ///
@@ -2611,6 +2613,97 @@ VariableServiceGetNextVariableName (
                                           configuration table.
 
 **/
+/**
+  Check if a variable is one of the boot variables protected by the Boot Order
+  Lock, i.e. BootOrder, BootNext or Boot#### (4 hexadecimal digits) in the EFI
+  global variable namespace.
+
+  @param[in]  VariableName  Name of the variable.
+  @param[in]  VendorGuid    GUID of the variable.
+
+  @retval TRUE   The variable is protected by the lock.
+  @retval FALSE  The variable is not affected by the lock.
+**/
+STATIC
+BOOLEAN
+IsBootOrderLockedVariable (
+  IN CHAR16    *VariableName,
+  IN EFI_GUID  *VendorGuid
+  )
+{
+  UINTN  Index;
+
+  if (!CompareGuid (VendorGuid, &gEfiGlobalVariableGuid)) {
+    return FALSE;
+  }
+
+  if ((StrCmp (VariableName, EFI_BOOT_ORDER_VARIABLE_NAME) == 0) ||
+      (StrCmp (VariableName, EFI_BOOT_NEXT_VARIABLE_NAME) == 0))
+  {
+    return TRUE;
+  }
+
+  //
+  // Compare character by character, so the name is not scanned further than
+  // the length of the shortest protected name.
+  //
+  if ((VariableName[0] != L'B') || (VariableName[1] != L'o') ||
+      (VariableName[2] != L'o') || (VariableName[3] != L't'))
+  {
+    return FALSE;
+  }
+
+  for (Index = 4; Index < 8; Index++) {
+    if (!(((VariableName[Index] >= L'0') && (VariableName[Index] <= L'9')) ||
+          ((VariableName[Index] >= L'A') && (VariableName[Index] <= L'F')) ||
+          ((VariableName[Index] >= L'a') && (VariableName[Index] <= L'f'))))
+    {
+      return FALSE;
+    }
+  }
+
+  return VariableName[8] == L'\0';
+}
+
+/**
+  Check if the Boot Order Lock is turned on in the setup.
+
+  The variable is not visible at runtime, so it's looked up ignoring the runtime
+  access attribute.
+
+  @retval TRUE   The lock is turned on.
+  @retval FALSE  The lock is turned off or its state is unknown.
+**/
+STATIC
+BOOLEAN
+IsBootOrderLockEnabled (
+  VOID
+  )
+{
+  EFI_STATUS              Status;
+  VARIABLE_POINTER_TRACK  Variable;
+  BOOLEAN                 AuthFormat;
+
+  AuthFormat = mVariableModuleGlobal->VariableGlobal.AuthFormat;
+
+  Status = FindVariable (
+             DASHARO_VAR_BOOT_ORDER_LOCK,
+             &gDasharoSystemFeaturesGuid,
+             &Variable,
+             &mVariableModuleGlobal->VariableGlobal,
+             TRUE
+             );
+  if (EFI_ERROR (Status)) {
+    return FALSE;
+  }
+
+  if (DataSizeOfVariable (Variable.CurrPtr, AuthFormat) != sizeof (BOOLEAN)) {
+    return FALSE;
+  }
+
+  return *(BOOLEAN *)GetVariableDataPtr (Variable.CurrPtr, AuthFormat) != FALSE;
+}
+
 EFI_STATUS
 EFIAPI
 VariableServiceSetVariable (
@@ -2639,6 +2732,18 @@ VariableServiceSetVariable (
 
   if ((DataSize != 0) && (Data == NULL)) {
     return EFI_INVALID_PARAMETER;
+  }
+
+  //
+  // Boot Order Lock: once the OS runs, it can't change the boot configuration.
+  // The firmware (BDS, setup) is not affected as it never runs at runtime.
+  //
+  if (FixedPcdGetBool (PcdBootOrderLockFeatureEnabled) &&
+      AtRuntime () &&
+      IsBootOrderLockedVariable (VariableName, VendorGuid) &&
+      IsBootOrderLockEnabled ())
+  {
+    return EFI_WRITE_PROTECTED;
   }
 
   //

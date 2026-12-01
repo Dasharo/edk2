@@ -55,6 +55,7 @@
 [FeaturePcd]
 
 [Pcd]
+  gEfiMdePkgTokenSpaceGuid.PcdBootOrderLockFeatureEnabled             ## CONSUMES
   gEfiMdeModulePkgTokenSpaceGuid.PcdConOutRow                         ## CONSUMES
   gEfiMdeModulePkgTokenSpaceGuid.PcdConOutColumn                      ## CONSUMES
   gEfiMdeModulePkgTokenSpaceGuid.PcdVideoHorizontalResolution         ## CONSUMES

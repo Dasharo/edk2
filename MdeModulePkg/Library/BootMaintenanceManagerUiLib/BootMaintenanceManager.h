@@ -185,6 +185,7 @@ typedef enum _TYPE_OF_TERMINAL {
 #define BOOT_OPTION_ORDER_VAR_OFFSET    VAR_OFFSET (BootOptionOrder)
 #define DRIVER_OPTION_ORDER_VAR_OFFSET  VAR_OFFSET (DriverOptionOrder)
 #define BOOT_OPTION_DEL_VAR_OFFSET      VAR_OFFSET (BootOptionDel)
+#define BOOT_OPTION_ENABLE_VAR_OFFSET   VAR_OFFSET (BootOptionEnable)
 #define DRIVER_OPTION_DEL_VAR_OFFSET    VAR_OFFSET (DriverOptionDel)
 #define DRIVER_ADD_OPTION_VAR_OFFSET    VAR_OFFSET (DriverAddHandleOptionalData)
 #define COM_BAUD_RATE_VAR_OFFSET        VAR_OFFSET (COMBaudRate)
@@ -223,6 +224,7 @@ typedef enum _TYPE_OF_TERMINAL {
 #define BOOT_OPTION_ORDER_QUESTION_ID    QUESTION_ID (BootOptionOrder)
 #define DRIVER_OPTION_ORDER_QUESTION_ID  QUESTION_ID (DriverOptionOrder)
 #define BOOT_OPTION_DEL_QUESTION_ID      QUESTION_ID (BootOptionDel)
+#define BOOT_OPTION_ENABLE_QUESTION_ID   QUESTION_ID (BootOptionEnable)
 #define DRIVER_OPTION_DEL_QUESTION_ID    QUESTION_ID (DriverOptionDel)
 #define DRIVER_ADD_OPTION_QUESTION_ID    QUESTION_ID (DriverAddHandleOptionalData)
 #define COM_BAUD_RATE_QUESTION_ID        QUESTION_ID (COMBaudRate)
@@ -389,6 +391,61 @@ BOpt_FindDrivers (
 EFI_STATUS
 BOpt_GetBootOptions (
   IN  BMM_CALLBACK_DATA  *CallbackData
+  );
+
+/**
+
+  Build the BootAllOptionMenu out of all the Boot#### variables, no matter if
+  they are listed in the BootOrder variable. It is used only when the boot order
+  lock feature is enabled.
+
+  @param CallbackData The BMM context data.
+
+  @return EFI_SUCCESS   The menu was built (or the feature is not enabled).
+
+**/
+EFI_STATUS
+BOpt_GetAllBootOptions (
+  IN  BMM_CALLBACK_DATA  *CallbackData
+  );
+
+/**
+  Get the menu the "Delete Boot Option" page works on: all the boot options when
+  the boot order lock feature is enabled, those from the BootOrder otherwise.
+
+  @return Pointer to the menu.
+
+**/
+BM_MENU_OPTION *
+BOpt_GetBootDeleteMenu (
+  VOID
+  );
+
+/**
+  Create a list of all the boot options with a check box telling if the option
+  is in the BootOrder.
+
+  @param CallbackData    The BMM context data.
+
+**/
+VOID
+UpdateBootEnablePage (
+  IN BMM_CALLBACK_DATA  *CallbackData
+  );
+
+/**
+  Update the BootOrder variable according to the "Change Enabled Boot Options"
+  page. Boot options are neither created nor deleted.
+
+  @param CallbackData    The BMM context data.
+
+  @retval EFI_SUCCESS    The BootOrder variable was updated.
+  @return Others         Failed to update the variable.
+
+**/
+EFI_STATUS
+Var_UpdateBootEnable (
+  IN BMM_CALLBACK_DATA  *CallbackData
   );
 
 /**
@@ -1301,6 +1358,7 @@ BootFromFile (
 // Global variable in this program (defined in data.c)
 //
 extern BM_MENU_OPTION            BootOptionMenu;
+extern BM_MENU_OPTION            BootAllOptionMenu;
 extern BM_MENU_OPTION            DriverOptionMenu;
 extern BM_MENU_OPTION            ConsoleInpMenu;
 extern BM_MENU_OPTION            ConsoleOutMenu;

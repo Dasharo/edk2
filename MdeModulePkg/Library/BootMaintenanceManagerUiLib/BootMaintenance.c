@@ -856,10 +856,10 @@ BootMaintRouteConfig (
   //
   if (CompareMem (NewBmmData->BootOptionDel, OldBmmData->BootOptionDel, sizeof (NewBmmData->BootOptionDel)) != 0) {
     for (Index = 0;
-         ((Index < BootOptionMenu.MenuNumber) && (Index < (sizeof (NewBmmData->BootOptionDel) / sizeof (NewBmmData->BootOptionDel[0]))));
+         ((Index < BOpt_GetBootDeleteMenu ()->MenuNumber) && (Index < (sizeof (NewBmmData->BootOptionDel) / sizeof (NewBmmData->BootOptionDel[0]))));
          Index++)
     {
-      NewMenuEntry                         = BOpt_GetMenuEntry (&BootOptionMenu, Index);
+      NewMenuEntry                         = BOpt_GetMenuEntry (BOpt_GetBootDeleteMenu (), Index);
       NewLoadContext                       = (BM_LOAD_CONTEXT *)NewMenuEntry->VariableContext;
       NewLoadContext->Deleted              = NewBmmData->BootOptionDel[Index];
       NewBmmData->BootOptionDel[Index]     = FALSE;
@@ -869,6 +869,24 @@ BootMaintRouteConfig (
     Status = Var_DelBootOption ();
     if (EFI_ERROR (Status)) {
       Offset = OFFSET_OF (BMM_FAKE_NV_DATA, BootOptionDel);
+      goto Exit;
+    }
+
+    if (FixedPcdGetBool (PcdBootOrderLockFeatureEnabled)) {
+      //
+      // The deletion was done on the menu with all the options, refresh the other one.
+      //
+      BOpt_GetBootOptions (Private);
+      BOpt_GetAllBootOptions (Private);
+    }
+  }
+
+  if (FixedPcdGetBool (PcdBootOrderLockFeatureEnabled) &&
+      (CompareMem (NewBmmData->BootOptionEnable, OldBmmData->BootOptionEnable, sizeof (NewBmmData->BootOptionEnable)) != 0))
+  {
+    Status = Var_UpdateBootEnable (Private);
+    if (EFI_ERROR (Status)) {
+      Offset = OFFSET_OF (BMM_FAKE_NV_DATA, BootOptionEnable);
       goto Exit;
     }
   }
@@ -930,6 +948,28 @@ BootMaintRouteConfig (
       }
 
       Private->BmmOldFakeNVData.FastBoot = NewBmmData->FastBoot;
+    }
+  }
+
+  if (FixedPcdGetBool (PcdBootOrderLockFeatureEnabled)) {
+    if (NewBmmData->BootOrderLock != OldBmmData->BootOrderLock) {
+      //
+      // No runtime access, the OS must not be able to turn the lock off. The
+      // attributes have to match those the variable was created with.
+      //
+      Status = gRT->SetVariable(
+                      DASHARO_VAR_BOOT_ORDER_LOCK,
+                      &gDasharoSystemFeaturesGuid,
+                      EFI_VARIABLE_BOOTSERVICE_ACCESS | EFI_VARIABLE_NON_VOLATILE,
+                      sizeof (NewBmmData->BootOrderLock),
+                      &(NewBmmData->BootOrderLock)
+                      );
+      if (EFI_ERROR (Status)) {
+        Offset = OFFSET_OF (BMM_FAKE_NV_DATA, BootOrderLock);
+        goto Exit;
+      }
+
+      Private->BmmOldFakeNVData.BootOrderLock = NewBmmData->BootOrderLock;
     }
   }
 
@@ -1063,6 +1103,7 @@ BootMaintRouteConfig (
     }
 
     BOpt_GetBootOptions (Private);
+    BOpt_GetAllBootOptions (Private);
   }
 
   if ((CompareMem (NewBmmData->DriverDescriptionData, OldBmmData->DriverDescriptionData, sizeof (NewBmmData->DriverDescriptionData)) != 0) ||
@@ -1171,6 +1212,7 @@ BootMaintCallback (
         CustomizeMenus ();
         EfiBootManagerRefreshAllBootOption ();
         BOpt_GetBootOptions (Private);
+        BOpt_GetAllBootOptions (Private);
         mFirstEnterBMMForm = TRUE;
       }
     }
@@ -1223,6 +1265,11 @@ BootMaintCallback (
           case FORM_BOOT_DEL_ID:
             CleanUpPage (FORM_BOOT_DEL_ID, Private);
             UpdateBootDelPage (Private);
+            break;
+
+          case FORM_BOOT_ENABLE_ID:
+            CleanUpPage (FORM_BOOT_ENABLE_ID, Private);
+            UpdateBootEnablePage (Private);
             break;
 
           case FORM_BOOT_CHG_ID:
@@ -1415,11 +1462,15 @@ DiscardChangeHandler (
       break;
 
     case FORM_BOOT_DEL_ID:
-      ASSERT (BootOptionMenu.MenuNumber <= (sizeof (CurrentFakeNVMap->BootOptionDel) / sizeof (CurrentFakeNVMap->BootOptionDel[0])));
-      for (Index = 0; Index < BootOptionMenu.MenuNumber; Index++) {
+      ASSERT (BOpt_GetBootDeleteMenu ()->MenuNumber <= (sizeof (CurrentFakeNVMap->BootOptionDel) / sizeof (CurrentFakeNVMap->BootOptionDel[0])));
+      for (Index = 0; Index < BOpt_GetBootDeleteMenu ()->MenuNumber; Index++) {
         CurrentFakeNVMap->BootOptionDel[Index] = FALSE;
       }
 
+      break;
+
+    case FORM_BOOT_ENABLE_ID:
+      CopyMem (CurrentFakeNVMap->BootOptionEnable, Private->BmmOldFakeNVData.BootOptionEnable, sizeof (CurrentFakeNVMap->BootOptionEnable));
       break;
 
     case FORM_DRV_DEL_ID:
@@ -1464,7 +1515,7 @@ CleanUselessBeforeSubmit (
   UINTN  Index;
 
   if (Private->BmmPreviousPageId != FORM_BOOT_DEL_ID) {
-    for (Index = 0; Index < BootOptionMenu.MenuNumber; Index++) {
+    for (Index = 0; Index < BOpt_GetBootDeleteMenu ()->MenuNumber; Index++) {
       if (Private->BmmFakeNvData.BootOptionDel[Index] && !Private->BmmFakeNvData.BootOptionDelMark[Index]) {
         Private->BmmFakeNvData.BootOptionDel[Index]    = FALSE;
         Private->BmmOldFakeNVData.BootOptionDel[Index] = FALSE;
@@ -1566,6 +1617,7 @@ InitializeBmmConfig (
   UINT16           BootTimeout = 0xFFFF;
   BOOLEAN          QuietBoot = FALSE;
   BOOLEAN          FastBoot = FALSE;
+  BOOLEAN          BootOrderLock = FALSE;
 
   ASSERT (CallbackData != NULL);
 
@@ -1632,6 +1684,23 @@ InitializeBmmConfig (
     }
   }
 
+  CallbackData->BmmFakeNvData.HideBootOrderLock = !FixedPcdGetBool (PcdBootOrderLockFeatureEnabled);
+  CallbackData->BmmFakeNvData.BootOrderLock = FALSE;
+
+  if (FixedPcdGetBool (PcdBootOrderLockFeatureEnabled)) {
+    DataSize = sizeof(BootOrderLock);
+    Status = gRT->GetVariable(
+                    DASHARO_VAR_BOOT_ORDER_LOCK,
+                    &gDasharoSystemFeaturesGuid,
+                    NULL,
+                    &DataSize,
+                    &BootOrderLock
+                    );
+    if (!EFI_ERROR (Status)) {
+      CallbackData->BmmFakeNvData.BootOrderLock = BootOrderLock;
+    }
+  }
+
   //
   // Initialize data which located in Boot Options Menu
   //
@@ -1672,7 +1741,9 @@ InitAllMenu (
 {
   InitializeListHead (&BootOptionMenu.Head);
   InitializeListHead (&DriverOptionMenu.Head);
+  InitializeListHead (&BootAllOptionMenu.Head);
   BOpt_GetBootOptions (CallbackData);
+  BOpt_GetAllBootOptions (CallbackData);
   BOpt_GetDriverOptions (CallbackData);
   BOpt_FindDrivers ();
   InitializeListHead (&ConsoleInpMenu.Head);
@@ -1698,6 +1769,7 @@ FreeAllMenu (
   }
 
   BOpt_FreeMenu (&BootOptionMenu);
+  BOpt_FreeMenu (&BootAllOptionMenu);
   BOpt_FreeMenu (&DriverOptionMenu);
   BOpt_FreeMenu (&DriverMenu);
   FreeAllConsoles ();

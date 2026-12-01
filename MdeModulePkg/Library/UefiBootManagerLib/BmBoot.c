@@ -3335,7 +3335,17 @@ EfiBootManagerRefreshAllBootOption (
     }
   }
 
-  NvBootOptions = EfiBootManagerGetLoadOptions (&NvBootOptionCount, LoadOptionTypeBoot);
+  if (FixedPcdGetBool (PcdBootOrderLockFeatureEnabled)) {
+    //
+    // The user may take the boot options out of the BootOrder without deleting
+    // them. Take those into account too, otherwise they would be created again
+    // as a duplicate (and enabled again) on every boot.
+    //
+    NvBootOptions = EfiBootManagerGetAllBootOptions (&NvBootOptionCount);
+  } else {
+    NvBootOptions = EfiBootManagerGetLoadOptions (&NvBootOptionCount, LoadOptionTypeBoot);
+  }
+
   if (NvBootOptions == NULL) {
     goto Exit;
   }

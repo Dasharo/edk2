@@ -1066,9 +1066,9 @@ BmCollectLoadOptions (
   Param = (BM_COLLECT_LOAD_OPTIONS_PARAM *)Context;
 
   if (CompareGuid (Guid, Param->Guid) && (
-                                          (Param->OptionType == LoadOptionTypePlatformRecovery) &&
+                                          ((Param->OptionType == LoadOptionTypePlatformRecovery) || (Param->OptionType == LoadOptionTypeBoot)) &&
                                           EfiBootManagerIsValidLoadOptionVariableName (Name, &OptionType, &OptionNumber) &&
-                                          (OptionType == LoadOptionTypePlatformRecovery)
+                                          (OptionType == Param->OptionType)
                                           ))
   {
     Status = EfiBootManagerVariableToLoadOptionEx (Name, Guid, &Option);
@@ -1182,6 +1182,38 @@ EfiBootManagerGetLoadOptions (
   }
 
   return Options;
+}
+
+/**
+  Returns an array of all the load options based on the L"Boot####" variables,
+  sorted by the option number, whether or not the options are listed in the
+  L"BootOrder" variable.
+
+  The returned array has to be freed with EfiBootManagerFreeLoadOptions().
+
+  @param  OptionCount   Returns number of entries in the array.
+
+  @retval NULL  No boot options exist.
+  @retval !NULL Array of load option entries.
+
+**/
+EFI_BOOT_MANAGER_LOAD_OPTION *
+EFIAPI
+EfiBootManagerGetAllBootOptions (
+  OUT UINTN  *OptionCount
+  )
+{
+  BM_COLLECT_LOAD_OPTIONS_PARAM  Param;
+
+  Param.OptionType  = LoadOptionTypeBoot;
+  Param.Options     = NULL;
+  Param.OptionCount = 0;
+  Param.Guid        = &gEfiGlobalVariableGuid;
+
+  BmForEachVariable (BmCollectLoadOptions, (VOID *)&Param);
+
+  *OptionCount = Param.OptionCount;
+  return Param.Options;
 }
 
 /**

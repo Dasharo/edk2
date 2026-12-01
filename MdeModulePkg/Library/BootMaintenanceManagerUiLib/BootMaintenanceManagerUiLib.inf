@@ -79,6 +79,7 @@
   gEfiIfrBootMaintenanceGuid                    ## CONSUMES ## GUID
   gDasharoSystemFeaturesGuid                    ## CONSUMES ## Variable:L"QuietBoot"
                                                 ## CONSUMES ## Variable:L"FastBoot"
+                                                ## CONSUMES ## Variable:L"BootOrderLock"
 
 [Protocols]
   gEfiSimpleFileSystemProtocolGuid              ## CONSUMES
@@ -96,6 +97,7 @@
   gEfiMdePkgTokenSpaceGuid.PcdPlatformBootTimeOut              ## CONSUMES
   gEfiMdePkgTokenSpaceGuid.PcdFastBootFeatureEnabled           ## CONSUMES
   gEfiMdePkgTokenSpaceGuid.PcdQuietBootFeatureEnabled          ## CONSUMES
+  gEfiMdePkgTokenSpaceGuid.PcdBootOrderLockFeatureEnabled      ## CONSUMES
   gEfiMdeModulePkgTokenSpaceGuid.PcdVideoHorizontalResolution  ## CONSUMES
   gEfiMdeModulePkgTokenSpaceGuid.PcdVideoVerticalResolution    ## CONSUMES
   gEfiMdeModulePkgTokenSpaceGuid.PcdSetupConOutColumn          ## CONSUMES

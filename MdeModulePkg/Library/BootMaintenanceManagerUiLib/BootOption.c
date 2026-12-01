@@ -486,6 +486,118 @@ BOpt_GetBootOptions (
 
 /**
 
+  Build the BootAllOptionMenu out of all the Boot#### variables, no matter if
+  they are listed in the BootOrder variable. It is used only when the boot order
+  lock feature is enabled.
+
+  @param CallbackData The BMM context data.
+
+  @return EFI_SUCCESS   The menu was built (or the feature is not enabled).
+
+**/
+EFI_STATUS
+BOpt_GetAllBootOptions (
+  IN  BMM_CALLBACK_DATA  *CallbackData
+  )
+{
+  UINTN                         Index;
+  UINTN                         MenuCount;
+  UINT16                        *BootNext;
+  UINTN                         BootNextSize;
+  BM_MENU_ENTRY                 *NewMenuEntry;
+  BM_LOAD_CONTEXT               *NewLoadContext;
+  EFI_BOOT_MANAGER_LOAD_OPTION  *BootOption;
+  UINTN                         BootOptionCount;
+
+  if (!FixedPcdGetBool (PcdBootOrderLockFeatureEnabled)) {
+    return EFI_SUCCESS;
+  }
+
+  BOpt_FreeMenu (&BootAllOptionMenu);
+  InitializeListHead (&BootAllOptionMenu.Head);
+
+  BootNextSize = 0;
+  BootNext     = NULL;
+  GetEfiGlobalVariable2 (L"BootNext", (VOID **)&BootNext, &BootNextSize);
+  if ((BootNext != NULL) && (BootNextSize != sizeof (UINT16))) {
+    FreePool (BootNext);
+    BootNext = NULL;
+  }
+
+  MenuCount  = 0;
+  BootOption = EfiBootManagerGetAllBootOptions (&BootOptionCount);
+  for (Index = 0; (Index < BootOptionCount) && (MenuCount < MAX_MENU_NUMBER); Index++) {
+    //
+    // Don't display the hidden/inactive boot option
+    //
+    if (((BootOption[Index].Attributes & LOAD_OPTION_HIDDEN) != 0) || ((BootOption[Index].Attributes & LOAD_OPTION_ACTIVE) == 0)) {
+      continue;
+    }
+
+    NewMenuEntry = BOpt_CreateMenuEntry (BM_LOAD_CONTEXT_SELECT);
+    ASSERT (NewMenuEntry != NULL);
+
+    NewLoadContext = (BM_LOAD_CONTEXT *)NewMenuEntry->VariableContext;
+
+    NewMenuEntry->OptionNumber = BootOption[Index].OptionNumber;
+    NewLoadContext->Deleted    = FALSE;
+    NewLoadContext->IsBootNext = (BOOLEAN)((BootNext != NULL) && (*BootNext == BootOption[Index].OptionNumber));
+    NewLoadContext->IsLegacy   = (BOOLEAN)((DevicePathType (BootOption[Index].FilePath) == BBS_DEVICE_PATH) &&
+                                           (DevicePathSubType (BootOption[Index].FilePath) == BBS_BBS_DP));
+    NewLoadContext->Attributes = BootOption[Index].Attributes;
+
+    NewLoadContext->FilePathListLength = (UINT16)GetDevicePathSize (BootOption[Index].FilePath);
+    NewLoadContext->FilePathList       = AllocateCopyPool (NewLoadContext->FilePathListLength, BootOption[Index].FilePath);
+    ASSERT (NewLoadContext->FilePathList != NULL);
+
+    NewLoadContext->Description = AllocateCopyPool (StrSize (BootOption[Index].Description), BootOption[Index].Description);
+    ASSERT (NewLoadContext->Description != NULL);
+    NewMenuEntry->DisplayString      = NewLoadContext->Description;
+    NewMenuEntry->DisplayStringToken = HiiSetString (CallbackData->BmmHiiHandle, 0, NewMenuEntry->DisplayString, NULL);
+
+    NewMenuEntry->HelpString      = UiDevicePathToStr (NewLoadContext->FilePathList);
+    NewMenuEntry->HelpStringToken = HiiSetString (CallbackData->BmmHiiHandle, 0, NewMenuEntry->HelpString, NULL);
+
+    if (BootOption[Index].OptionalDataSize != 0) {
+      NewLoadContext->OptionalData = AllocateCopyPool (BootOption[Index].OptionalDataSize, BootOption[Index].OptionalData);
+      ASSERT (NewLoadContext->OptionalData != NULL);
+    }
+
+    InsertTailList (&BootAllOptionMenu.Head, &NewMenuEntry->Link);
+    MenuCount++;
+  }
+
+  EfiBootManagerFreeLoadOptions (BootOption, BootOptionCount);
+
+  if (BootNext != NULL) {
+    FreePool (BootNext);
+  }
+
+  BootAllOptionMenu.MenuNumber = MenuCount;
+  return EFI_SUCCESS;
+}
+
+/**
+  Get the menu the "Delete Boot Option" page works on: all the boot options when
+  the boot order lock feature is enabled, those from the BootOrder otherwise.
+
+  @return Pointer to the menu.
+
+**/
+BM_MENU_OPTION *
+BOpt_GetBootDeleteMenu (
+  VOID
+  )
+{
+  if (FixedPcdGetBool (PcdBootOrderLockFeatureEnabled)) {
+    return &BootAllOptionMenu;
+  }
+
+  return &BootOptionMenu;
+}
+
+/**
+
   Find drivers that will be added as Driver#### variables from handles
   in current system environment
   All valid handles in the system except those consume SimpleFs, LoadFile

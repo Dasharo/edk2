@@ -27,10 +27,12 @@ Var_DelBootOption (
   EFI_STATUS       Status;
   UINTN            Index;
   UINTN            Index2;
+  BM_MENU_OPTION   *DelMenu;
 
-  Index2 = 0;
-  for (Index = 0; Index < BootOptionMenu.MenuNumber; Index++) {
-    NewMenuEntry = BOpt_GetMenuEntry (&BootOptionMenu, (Index - Index2));
+  DelMenu = BOpt_GetBootDeleteMenu ();
+  Index2  = 0;
+  for (Index = 0; Index < DelMenu->MenuNumber; Index++) {
+    NewMenuEntry = BOpt_GetMenuEntry (DelMenu, (Index - Index2));
     if (NULL == NewMenuEntry) {
       return EFI_NOT_FOUND;
     }
@@ -60,7 +62,7 @@ Var_DelBootOption (
     NewMenuEntry = NULL;
   }
 
-  BootOptionMenu.MenuNumber -= Index2;
+  DelMenu->MenuNumber -= Index2;
 
   return EFI_SUCCESS;
 }
@@ -636,6 +638,117 @@ Var_UpdateBootOrder (
 
   BOpt_FreeMenu (&BootOptionMenu);
   BOpt_GetBootOptions (CallbackData);
+
+  return Status;
+}
+
+/**
+  Update the BootOrder variable according to the "Change Enabled Boot Options"
+  page. Boot options are neither created nor deleted.
+
+  A boot option present in the BootOrder is removed from it if its check box is
+  cleared, one absent from the BootOrder is appended to it if its check box is
+  set. The options not shown on the page (hidden, inactive) are not touched.
+
+  @param CallbackData    The BMM context data.
+
+  @retval EFI_SUCCESS           The BootOrder variable was updated.
+  @retval EFI_OUT_OF_RESOURCES  Not enough memory to complete the function.
+  @return Others                Failed to update the variable.
+
+**/
+EFI_STATUS
+Var_UpdateBootEnable (
+  IN BMM_CALLBACK_DATA  *CallbackData
+  )
+{
+  EFI_STATUS     Status;
+  UINT16         *BootOrder;
+  UINTN          BootOrderSize;
+  UINTN          BootOrderCount;
+  UINT16         *NewBootOrder;
+  UINTN          NewCount;
+  UINTN          Index;
+  UINTN          OptIndex;
+  UINTN          Index2;
+  BM_MENU_ENTRY  *MenuEntry;
+  BOOLEAN        Keep;
+
+  ASSERT (BootAllOptionMenu.MenuNumber <= (sizeof (CallbackData->BmmFakeNvData.BootOptionEnable) / sizeof (CallbackData->BmmFakeNvData.BootOptionEnable[0])));
+
+  BootOrder      = NULL;
+  BootOrderSize  = 0;
+  BootOrderCount = 0;
+  GetEfiGlobalVariable2 (L"BootOrder", (VOID **)&BootOrder, &BootOrderSize);
+  if (BootOrder != NULL) {
+    BootOrderCount = BootOrderSize / sizeof (UINT16);
+  }
+
+  NewBootOrder = AllocatePool ((BootOrderCount + BootAllOptionMenu.MenuNumber + 1) * sizeof (UINT16));
+  if (NewBootOrder == NULL) {
+    if (BootOrder != NULL) {
+      FreePool (BootOrder);
+    }
+
+    return EFI_OUT_OF_RESOURCES;
+  }
+
+  //
+  // Keep the order of the options which stay in the BootOrder
+  //
+  NewCount = 0;
+  for (Index = 0; Index < BootOrderCount; Index++) {
+    Keep = TRUE;
+    for (OptIndex = 0; OptIndex < BootAllOptionMenu.MenuNumber; OptIndex++) {
+      MenuEntry = BOpt_GetMenuEntry (&BootAllOptionMenu, OptIndex);
+      if (MenuEntry->OptionNumber == BootOrder[Index]) {
+        Keep = CallbackData->BmmFakeNvData.BootOptionEnable[OptIndex];
+        break;
+      }
+    }
+
+    if (Keep) {
+      NewBootOrder[NewCount++] = BootOrder[Index];
+    }
+  }
+
+  //
+  // Append the options enabled now
+  //
+  for (OptIndex = 0; OptIndex < BootAllOptionMenu.MenuNumber; OptIndex++) {
+    MenuEntry = BOpt_GetMenuEntry (&BootAllOptionMenu, OptIndex);
+    if (!CallbackData->BmmFakeNvData.BootOptionEnable[OptIndex] ||
+        ((BM_LOAD_CONTEXT *)MenuEntry->VariableContext)->IsLegacy)
+    {
+      continue;
+    }
+
+    for (Index2 = 0; Index2 < NewCount; Index2++) {
+      if (NewBootOrder[Index2] == MenuEntry->OptionNumber) {
+        break;
+      }
+    }
+
+    if (Index2 == NewCount) {
+      NewBootOrder[NewCount++] = (UINT16)MenuEntry->OptionNumber;
+    }
+  }
+
+  Status = gRT->SetVariable (
+                  L"BootOrder",
+                  &gEfiGlobalVariableGuid,
+                  VAR_FLAG,
+                  NewCount * sizeof (UINT16),
+                  NewBootOrder
+                  );
+
+  FreePool (NewBootOrder);
+  if (BootOrder != NULL) {
+    FreePool (BootOrder);
+  }
+
+  BOpt_GetBootOptions (CallbackData);
+  BOpt_GetAllBootOptions (CallbackData);
 
   return Status;
 }
