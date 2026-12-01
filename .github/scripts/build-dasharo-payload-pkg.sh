@@ -28,7 +28,6 @@ $EDK2_PLATFORMS_PATH/Drivers"
 
 function build_dasharopayloadpkg_64() {
     build -a IA32 -a X64 -t GCC5 \
-          -D ABOVE_4G_MEMORY=FALSE \
           -D BOOTLOADER=COREBOOT \
           -D BOOTSPLASH_IMAGE=TRUE \
           -D CAPSULE_SUPPORT=TRUE \

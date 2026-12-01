@@ -109,7 +109,6 @@
   DEFINE SETUP_PASSWORD_ENABLE          = FALSE
   DEFINE USE_CBMEM_FOR_CONSOLE          = FALSE
   DEFINE SYSTEM76_EC_LOGGING            = FALSE
-  DEFINE ABOVE_4G_MEMORY                = TRUE
   DEFINE IOMMU_ENABLE                   = FALSE
   #
   # IPMI KCS transport from edk2-platforms IpmiFeaturePkg (needs
