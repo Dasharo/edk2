@@ -79,6 +79,8 @@ STATIC CONST AUTO_VARIABLE mAutoCreatedVariables[] = {
   { DASHARO_VAR_RESIZEABLE_BARS_ENABLED, FixedPcdGetBool (PcdShowPciMenu) && FixedPcdGetBool (PcdPciMenuShowResizeableBars) },
   { DASHARO_VAR_SERIAL_REDIRECTION, FixedPcdGetBool (PcdShowSerialPortMenu) },
   { DASHARO_VAR_SERIAL_REDIRECTION2, FixedPcdGetBool (PcdShowSerialPortMenu) && FixedPcdGetBool (PcdHave2ndUart) },
+  { DASHARO_VAR_SERIAL_PORT_ENABLE, FixedPcdGetBool (PcdShowSerialPortMenu) && FixedPcdGetBool (PcdSerialPortToggleEnabled) },
+  { DASHARO_VAR_SERIAL_PORT2_ENABLE, FixedPcdGetBool (PcdShowSerialPortMenu) && FixedPcdGetBool (PcdSerialPortToggleEnabled) && FixedPcdGetBool (PcdHave2ndUart) },
   { DASHARO_VAR_SLEEP_TYPE, FixedPcdGetBool (PcdShowPowerMenu) && FixedPcdGetBool (PcdPowerMenuShowSleepType) },
   { DASHARO_VAR_SMM_BWP, FixedPcdGetBool (PcdShowSecurityMenu) && FixedPcdGetBool (PcdShowSmmBwp) },
   { DASHARO_VAR_USB_MASS_STORAGE, FixedPcdGetBool (PcdShowUsbMenu) },
@@ -207,6 +209,10 @@ GetVariableInfo (
     Data.Boolean = FixedPcdGetBool (PcdHave2ndUart) ? FixedPcdGetBool (PcdSerialRedirection2DefaultState) : FALSE;
     Size = sizeof (Data.Boolean);
     ExtraAttrs = EFI_VARIABLE_RUNTIME_ACCESS;
+  } else if (StrCmp (VarName, DASHARO_VAR_SERIAL_PORT_ENABLE) == 0 ||
+             StrCmp (VarName, DASHARO_VAR_SERIAL_PORT2_ENABLE) == 0) {
+    Data.Boolean = TRUE;
+    Size = sizeof (Data.Boolean);
   } else if (StrCmp (VarName, DASHARO_VAR_SLEEP_TYPE) == 0) {
     Data.Uint8 = FixedPcdGetBool (PcdSleepTypeDefaultS3) ? DASHARO_SLEEP_TYPE_S3 : DASHARO_SLEEP_TYPE_S0IX;
     Size = sizeof (Data.Uint8);

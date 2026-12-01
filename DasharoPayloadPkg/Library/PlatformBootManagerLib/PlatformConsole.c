@@ -226,6 +226,40 @@ DetectPs2Keyboard (
 }
 
 STATIC
+BOOLEAN
+IsSerialPortEnabled (
+  IN CHAR16  *VarName
+  )
+{
+  EFI_STATUS  Status;
+  BOOLEAN     Enabled;
+  UINTN       VarSize;
+
+  //
+  // Ports are enabled unless the toggle is supported and the user turned the
+  // port off. A disabled port is not visible to the firmware, so there is
+  // nothing to redirect the console to.
+  //
+  if (!FixedPcdGetBool (PcdSerialPortToggleEnabled)) {
+    return TRUE;
+  }
+
+  VarSize = sizeof (Enabled);
+  Status = gRT->GetVariable (
+             VarName,
+             &gDasharoSystemFeaturesGuid,
+             NULL,
+             &VarSize,
+             &Enabled
+             );
+  if (EFI_ERROR (Status) || VarSize != sizeof (Enabled)) {
+    return TRUE;
+  }
+
+  return Enabled;
+}
+
+STATIC
 VOID
 RegisterUartConsole (
   IN   EFI_DEVICE_PATH_PROTOCOL  *DevicePath,
@@ -252,6 +286,13 @@ RegisterUartConsole (
       UartEnabled = PcdGetBool (PcdHave2ndUart) ? PcdGetBool (PcdSerialRedirection2DefaultState) : FALSE;
     else
       UartEnabled = PcdGetBool (PcdSerialRedirectionDefaultState);
+  }
+
+  //
+  // The console can't be redirected to a port turned off in the setup menu.
+  //
+  if (!IsSerialPortEnabled (UartNumber == 1 ? DASHARO_VAR_SERIAL_PORT2_ENABLE : DASHARO_VAR_SERIAL_PORT_ENABLE)) {
+    UartEnabled = FALSE;
   }
 
   if (PcdGetBool (PcdSerialOnSuperIo))

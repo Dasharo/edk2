@@ -303,6 +303,7 @@ DasharoSystemFeaturesUiLibConstructor (
   PRIVATE_DATA(ShowFum) = FixedPcdGetBool (PcdShowFum);
   PRIVATE_DATA(ShowPs2Option) = FixedPcdGetBool (PcdShowPs2Option);
   PRIVATE_DATA(Have2ndUart) = FixedPcdGetBool (PcdHave2ndUart);
+  PRIVATE_DATA(ShowSerialPortToggle) = FixedPcdGetBool (PcdSerialPortToggleEnabled);
   PRIVATE_DATA(ShowCpuThrottlingThreshold) = FixedPcdGetBool (PcdShowCpuThrottlingThreshold);
   PRIVATE_DATA(ShowCpuCoreDisable) = FixedPcdGetBool(PcdShowCpuCoreDisable);
   PRIVATE_DATA(ShowCpuHyperThreading) = FixedPcdGetBool(PcdShowCpuHyperThreading);
@@ -434,6 +435,8 @@ DasharoSystemFeaturesUiLibConstructor (
   LOAD_VAR (DASHARO_VAR_RESIZEABLE_BARS_ENABLED, ResizeableBarsEnabled);
   LOAD_VAR (DASHARO_VAR_SERIAL_REDIRECTION, SerialPortRedirection);
   LOAD_VAR (DASHARO_VAR_SERIAL_REDIRECTION2, SerialPort2Redirection);
+  LOAD_VAR (DASHARO_VAR_SERIAL_PORT_ENABLE, SerialPortEnable);
+  LOAD_VAR (DASHARO_VAR_SERIAL_PORT2_ENABLE, SerialPort2Enable);
   LOAD_VAR (DASHARO_VAR_SLEEP_TYPE, SleepType);
   LOAD_VAR (DASHARO_VAR_SMM_BWP, SmmBwp);
   LOAD_VAR (DASHARO_VAR_USB_MASS_STORAGE, UsbMassStorage);
@@ -763,6 +766,8 @@ DasharoSystemFeaturesRouteConfig (
   if (FixedPcdGetBool (PcdShowSerialPortMenu)) {
     STORE_VAR_IF (DASHARO_VAR_SERIAL_REDIRECTION, SerialPortRedirection, TRUE);
     STORE_VAR_IF (DASHARO_VAR_SERIAL_REDIRECTION2, SerialPort2Redirection, FixedPcdGetBool (PcdHave2ndUart));
+    STORE_VAR_IF (DASHARO_VAR_SERIAL_PORT_ENABLE, SerialPortEnable, FixedPcdGetBool (PcdSerialPortToggleEnabled));
+    STORE_VAR_IF (DASHARO_VAR_SERIAL_PORT2_ENABLE, SerialPort2Enable, FixedPcdGetBool (PcdSerialPortToggleEnabled) && FixedPcdGetBool (PcdHave2ndUart));
   }
 
   if (FixedPcdGetBool (PcdShowUsbMenu)) {
@@ -887,6 +892,12 @@ DasharoSystemFeaturesCallback (
         break;
       case SERIAL_PORT2_REDIR_QUESTION_ID:
         Value->b = DasharoGetVariableDefault (DASHARO_VAR_SERIAL_REDIRECTION2).Boolean;
+        break;
+      case SERIAL_PORT_ENABLE_QUESTION_ID:
+        Value->b = DasharoGetVariableDefault (DASHARO_VAR_SERIAL_PORT_ENABLE).Boolean;
+        break;
+      case SERIAL_PORT2_ENABLE_QUESTION_ID:
+        Value->b = DasharoGetVariableDefault (DASHARO_VAR_SERIAL_PORT2_ENABLE).Boolean;
         break;
       case BATTERY_START_THRESHOLD_QUESTION_ID:
         Value->u8 = DasharoGetVariableDefault (DASHARO_VAR_BATTERY_CONFIG).Battery.StartThreshold;

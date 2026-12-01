@@ -1093,20 +1093,44 @@ formset
     subtitle text = STRING_TOKEN(STR_EMPTY_STRING);
 
     suppressif ideqval FeaturesData.ShowSerialPortMenu == 0;
-      checkbox varid   = FeaturesData.SerialPortRedirection,
-               questionid = SERIAL_PORT_REDIR_QUESTION_ID,
-               prompt  = STRING_TOKEN(STR_SERIAL_CONSOLE_REDIRECTION_PROMPT),
-               help    = STRING_TOKEN(STR_SERIAL_CONSOLE_REDIRECTION_HELP),
-               flags   = INTERACTIVE | RESET_REQUIRED,
-      endcheckbox;
+      suppressif ideqval FeaturesData.ShowSerialPortToggle == 0;
+        checkbox varid   = FeaturesData.SerialPortEnable,
+                 questionid = SERIAL_PORT_ENABLE_QUESTION_ID,
+                 prompt  = STRING_TOKEN(STR_SERIAL_PORT_ENABLE_PROMPT),
+                 help    = STRING_TOKEN(STR_SERIAL_PORT_ENABLE_HELP),
+                 flags   = INTERACTIVE | RESET_REQUIRED,
+        endcheckbox;
+      endif;
+
+      grayoutif ideqval FeaturesData.ShowSerialPortToggle == 1 AND
+                ideqval FeaturesData.SerialPortEnable == 0;
+        checkbox varid   = FeaturesData.SerialPortRedirection,
+                 questionid = SERIAL_PORT_REDIR_QUESTION_ID,
+                 prompt  = STRING_TOKEN(STR_SERIAL_CONSOLE_REDIRECTION_PROMPT),
+                 help    = STRING_TOKEN(STR_SERIAL_CONSOLE_REDIRECTION_HELP),
+                 flags   = INTERACTIVE | RESET_REQUIRED,
+        endcheckbox;
+      endif;
 
       disableif ideqval FeaturesData.Have2ndUart == 0;
-        checkbox varid  = FeaturesData.SerialPort2Redirection,
-                 questionid = SERIAL_PORT2_REDIR_QUESTION_ID,
-                 prompt = STRING_TOKEN(STR_SERIAL_CONSOLE_REDIRECTION2_PROMPT),
-                 help   = STRING_TOKEN(STR_SERIAL_CONSOLE_REDIRECTION2_HELP),
-                 flags  = INTERACTIVE | RESET_REQUIRED,
-        endcheckbox;
+        suppressif ideqval FeaturesData.ShowSerialPortToggle == 0;
+          checkbox varid   = FeaturesData.SerialPort2Enable,
+                   questionid = SERIAL_PORT2_ENABLE_QUESTION_ID,
+                   prompt  = STRING_TOKEN(STR_SERIAL_PORT2_ENABLE_PROMPT),
+                   help    = STRING_TOKEN(STR_SERIAL_PORT2_ENABLE_HELP),
+                   flags   = INTERACTIVE | RESET_REQUIRED,
+          endcheckbox;
+        endif;
+
+        grayoutif ideqval FeaturesData.ShowSerialPortToggle == 1 AND
+                  ideqval FeaturesData.SerialPort2Enable == 0;
+          checkbox varid  = FeaturesData.SerialPort2Redirection,
+                   questionid = SERIAL_PORT2_REDIR_QUESTION_ID,
+                   prompt = STRING_TOKEN(STR_SERIAL_CONSOLE_REDIRECTION2_PROMPT),
+                   help   = STRING_TOKEN(STR_SERIAL_CONSOLE_REDIRECTION2_HELP),
+                   flags  = INTERACTIVE | RESET_REQUIRED,
+          endcheckbox;
+        endif;
       endif;
     endif;
 
