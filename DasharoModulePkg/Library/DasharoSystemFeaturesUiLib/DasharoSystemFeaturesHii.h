@@ -160,6 +160,7 @@ typedef struct {
   BOOLEAN  MeHapAvailable;
   BOOLEAN  S3SupportExperimental;
   BOOLEAN  Have2ndUart;
+  BOOLEAN  ShowSerialPortToggle;
   BOOLEAN  ShowCpuThrottlingThreshold;
   BOOLEAN  ShowCpuCoreDisable;
   BOOLEAN  ShowCpuHyperThreading;
@@ -197,6 +198,8 @@ typedef struct {
   UINT8                    MemoryProfile;
   BOOLEAN                  SerialPortRedirection;
   BOOLEAN                  SerialPort2Redirection;
+  BOOLEAN                  SerialPortEnable;
+  BOOLEAN                  SerialPort2Enable;
   UINT8                    CpuThrottlingThreshold;
   UINT8                    CpuThrottlingOffset;
   BOOLEAN                  HybridCpuArchitecture;
@@ -319,5 +322,7 @@ typedef struct {
 #define FAN_POINT4_DUTY_QUESTION_ID          0x8027
 #define BATTERY_PROFILE_QUESTION_ID          0x8019
 #define BATTERY_BOOST_QUESTION_ID            0x801A
+#define SERIAL_PORT_ENABLE_QUESTION_ID       0x801B
+#define SERIAL_PORT2_ENABLE_QUESTION_ID      0x801C
 
 #endif

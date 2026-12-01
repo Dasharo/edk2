@@ -47,6 +47,8 @@ SPDX-License-Identifier: BSD-2-Clause-Patent
 #define DASHARO_VAR_RESIZEABLE_BARS_ENABLED       L"PCIeResizeableBarsEnabled"
 #define DASHARO_VAR_SERIAL_REDIRECTION            L"SerialRedirection"
 #define DASHARO_VAR_SERIAL_REDIRECTION2           L"SerialRedirection2"
+#define DASHARO_VAR_SERIAL_PORT_ENABLE            L"SerialPortEnable"
+#define DASHARO_VAR_SERIAL_PORT2_ENABLE           L"SerialPort2Enable"
 #define DASHARO_VAR_SLEEP_TYPE                    L"SleepType"
 #define DASHARO_VAR_SMALL_CORE_ACTIVE_COUNT       L"SmallCoreActiveCount"
 #define DASHARO_VAR_SMM_BWP                       L"SmmBwp"

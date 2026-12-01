@@ -243,6 +243,15 @@
 #string STR_SERIAL_CONSOLE_REDIRECTION2_PROMPT   #language en-US  "Enable COM1 Serial Console Redirection"
 #string STR_SERIAL_CONSOLE_REDIRECTION2_HELP     #language en-US  "Redirect the firmware console to the second serial port."
 
+#string STR_SERIAL_PORT_ENABLE_PROMPT   #language en-US  "Enable COM0 Serial Port"
+#string STR_SERIAL_PORT_ENABLE_HELP     #language en-US  "When disabled, the port is hidden from the firmware and the operating system, and its console redirection is unavailable.\n\n"
+                                                         "Early boot output of the port used as the firmware debug console may still be printed before this setting is applied.\n\n"
+                                                         "Changing this option requires a reboot."
+
+#string STR_SERIAL_PORT2_ENABLE_PROMPT   #language en-US  "Enable COM1 Serial Port"
+#string STR_SERIAL_PORT2_ENABLE_HELP     #language en-US  "When disabled, the port is hidden from the firmware and the operating system, and its console redirection is unavailable.\n\n"
+                                                          "Changing this option requires a reboot."
+
 #string STR_CPU_THROTTLING_THRESHOLD_PROMPT      #language en-US  "Current CPU Throttling Threshold Temperature"
 #string STR_CPU_THROTTLING_THRESHOLD_HELP        #language en-US  "The temperature above which the CPU will start throttling itself."
 
