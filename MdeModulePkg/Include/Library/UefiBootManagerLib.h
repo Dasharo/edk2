@@ -77,6 +77,25 @@ EfiBootManagerGetLoadOptions (
   );
 
 /**
+  Returns an array of all the load options based on the L"Boot####" variables,
+  sorted by the option number, whether or not the options are listed in the
+  L"BootOrder" variable.
+
+  The returned array has to be freed with EfiBootManagerFreeLoadOptions().
+
+  @param  LoadOptionCount   Returns number of entries in the array.
+
+  @retval NULL  No boot options exist.
+  @retval !NULL Array of load option entries.
+
+**/
+EFI_BOOT_MANAGER_LOAD_OPTION *
+EFIAPI
+EfiBootManagerGetAllBootOptions (
+  OUT UINTN  *LoadOptionCount
+  );
+
+/**
   Free an array of load options returned from EfiBootManagerGetLoadOptions().
 
   @param  LoadOptions      Pointer to the array of load options to free.

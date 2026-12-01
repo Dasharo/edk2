@@ -466,6 +466,88 @@ BmDevicePathToStr (
   return ToText;
 }
 
+
+/**
+  Get the boot options displayed in the menu.
+
+  When the boot order lock feature is enabled, the boot options which are not in
+  the BootOrder (disabled by the user) are listed too, so they still can be
+  booted once. The options from the BootOrder come first, in the boot order, the
+  other ones follow, sorted by the option number.
+
+  @param  OptionCount  Returns number of entries in the array.
+
+  @return Array of the boot options, to be freed with EfiBootManagerFreeLoadOptions().
+**/
+STATIC
+EFI_BOOT_MANAGER_LOAD_OPTION *
+BmGetMenuBootOptions (
+  OUT UINTN  *OptionCount
+  )
+{
+  EFI_BOOT_MANAGER_LOAD_OPTION  *Ordered;
+  EFI_BOOT_MANAGER_LOAD_OPTION  *All;
+  EFI_BOOT_MANAGER_LOAD_OPTION  *Result;
+  UINTN                         OrderedCount;
+  UINTN                         AllCount;
+  UINTN                         ResultCount;
+  UINTN                         Index;
+  UINTN                         OrderedIndex;
+
+  Ordered = EfiBootManagerGetLoadOptions (&OrderedCount, LoadOptionTypeBoot);
+  if (!FixedPcdGetBool (PcdBootOrderLockFeatureEnabled)) {
+    *OptionCount = OrderedCount;
+    return Ordered;
+  }
+
+  All = EfiBootManagerGetAllBootOptions (&AllCount);
+
+  if (OrderedCount + AllCount == 0) {
+    *OptionCount = 0;
+    return NULL;
+  }
+
+  Result = AllocatePool ((OrderedCount + AllCount) * sizeof (EFI_BOOT_MANAGER_LOAD_OPTION));
+  ASSERT (Result != NULL);
+
+  //
+  // The options from the BootOrder go first. Move them to the result array
+  // (the option data is moved, not copied).
+  //
+  ResultCount = 0;
+  for (Index = 0; Index < OrderedCount; Index++) {
+    CopyMem (&Result[ResultCount++], &Ordered[Index], sizeof (EFI_BOOT_MANAGER_LOAD_OPTION));
+  }
+
+  //
+  // Append the options which are not in the BootOrder, free the duplicates.
+  //
+  for (Index = 0; Index < AllCount; Index++) {
+    for (OrderedIndex = 0; OrderedIndex < OrderedCount; OrderedIndex++) {
+      if (Ordered[OrderedIndex].OptionNumber == All[Index].OptionNumber) {
+        break;
+      }
+    }
+
+    if (OrderedIndex < OrderedCount) {
+      EfiBootManagerFreeLoadOption (&All[Index]);
+    } else {
+      CopyMem (&Result[ResultCount++], &All[Index], sizeof (EFI_BOOT_MANAGER_LOAD_OPTION));
+    }
+  }
+
+  if (Ordered != NULL) {
+    FreePool (Ordered);
+  }
+
+  if (All != NULL) {
+    FreePool (All);
+  }
+
+  *OptionCount = ResultCount;
+  return Result;
+}
+
 /**
   This function invokes Boot Manager. It then enumerate all boot options. If
   a boot option from the Boot Manager page is selected, Boot Manager will boot
@@ -515,7 +597,7 @@ UpdateBootManager (
   //
   GroupMultipleLegacyBootOption4SameType ();
 
-  BootOption = EfiBootManagerGetLoadOptions (&BootOptionCount, LoadOptionTypeBoot);
+  BootOption = BmGetMenuBootOptions (&BootOptionCount);
 
   HiiHandle = gBootManagerPrivate.HiiHandle;
 
@@ -860,7 +942,7 @@ BootManagerCallback (
     return EFI_INVALID_PARAMETER;
   }
 
-  BootOption = EfiBootManagerGetLoadOptions (&BootOptionCount, LoadOptionTypeBoot);
+  BootOption = BmGetMenuBootOptions (&BootOptionCount);
 
   //
   // Clear  the  screen  before.

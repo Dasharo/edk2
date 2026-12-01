@@ -231,14 +231,16 @@ UpdateBootDelPage (
   BM_MENU_ENTRY    *NewMenuEntry;
   BM_LOAD_CONTEXT  *NewLoadContext;
   UINT16           Index;
+  BM_MENU_OPTION   *DelMenu;
 
   CallbackData->BmmAskSaveOrNot = TRUE;
 
   UpdatePageStart (CallbackData);
 
-  ASSERT (BootOptionMenu.MenuNumber <= (sizeof (CallbackData->BmmFakeNvData.BootOptionDel) / sizeof (CallbackData->BmmFakeNvData.BootOptionDel[0])));
-  for (Index = 0; Index < BootOptionMenu.MenuNumber; Index++) {
-    NewMenuEntry   = BOpt_GetMenuEntry (&BootOptionMenu, Index);
+  DelMenu = BOpt_GetBootDeleteMenu ();
+  ASSERT (DelMenu->MenuNumber <= (sizeof (CallbackData->BmmFakeNvData.BootOptionDel) / sizeof (CallbackData->BmmFakeNvData.BootOptionDel[0])));
+  for (Index = 0; Index < DelMenu->MenuNumber; Index++) {
+    NewMenuEntry   = BOpt_GetMenuEntry (DelMenu, Index);
     NewLoadContext = (BM_LOAD_CONTEXT *)NewMenuEntry->VariableContext;
     if (NewLoadContext->IsLegacy) {
       continue;
@@ -268,6 +270,82 @@ UpdateBootDelPage (
       0,
       NULL
       );
+  }
+
+  UpdatePageEnd (CallbackData);
+}
+
+/**
+  Create a list of all the boot options from global BootAllOptionMenu with a
+  check box telling if the option is in the BootOrder. It allows the user to add
+  the boot option to the BootOrder or to remove it from there.
+
+  @param CallbackData    The BMM context data.
+
+**/
+VOID
+UpdateBootEnablePage (
+  IN BMM_CALLBACK_DATA  *CallbackData
+  )
+{
+  BM_MENU_ENTRY    *NewMenuEntry;
+  BM_LOAD_CONTEXT  *NewLoadContext;
+  UINT16           Index;
+  UINTN            OrderIndex;
+  UINT16           *BootOrder;
+  UINTN            BootOrderSize;
+  BOOLEAN          Enabled;
+
+  CallbackData->BmmAskSaveOrNot = TRUE;
+
+  UpdatePageStart (CallbackData);
+
+  ASSERT (BootAllOptionMenu.MenuNumber <= (sizeof (CallbackData->BmmFakeNvData.BootOptionEnable) / sizeof (CallbackData->BmmFakeNvData.BootOptionEnable[0])));
+
+  //
+  // The state of the check boxes is the state of the BootOrder, drop whatever
+  // the browser remembers from the previous visit of the page.
+  //
+  ZeroMem (CallbackData->BmmFakeNvData.BootOptionEnable, sizeof (CallbackData->BmmFakeNvData.BootOptionEnable));
+  ZeroMem (CallbackData->BmmOldFakeNVData.BootOptionEnable, sizeof (CallbackData->BmmOldFakeNVData.BootOptionEnable));
+
+  BootOrder     = NULL;
+  BootOrderSize = 0;
+  GetEfiGlobalVariable2 (L"BootOrder", (VOID **)&BootOrder, &BootOrderSize);
+
+  for (Index = 0; Index < BootAllOptionMenu.MenuNumber; Index++) {
+    NewMenuEntry   = BOpt_GetMenuEntry (&BootAllOptionMenu, Index);
+    NewLoadContext = (BM_LOAD_CONTEXT *)NewMenuEntry->VariableContext;
+    if (NewLoadContext->IsLegacy) {
+      continue;
+    }
+
+    Enabled = FALSE;
+    for (OrderIndex = 0; (BootOrder != NULL) && (OrderIndex < BootOrderSize / sizeof (UINT16)); OrderIndex++) {
+      if (BootOrder[OrderIndex] == NewMenuEntry->OptionNumber) {
+        Enabled = TRUE;
+        break;
+      }
+    }
+
+    CallbackData->BmmFakeNvData.BootOptionEnable[Index]    = Enabled;
+    CallbackData->BmmOldFakeNVData.BootOptionEnable[Index] = Enabled;
+
+    HiiCreateCheckBoxOpCode (
+      mStartOpCodeHandle,
+      (EFI_QUESTION_ID)(BOOT_OPTION_ENABLE_QUESTION_ID + Index),
+      VARSTORE_ID_BOOT_MAINT,
+      (UINT16)(BOOT_OPTION_ENABLE_VAR_OFFSET + Index),
+      NewMenuEntry->DisplayStringToken,
+      NewMenuEntry->HelpStringToken,
+      0,
+      0,
+      NULL
+      );
+  }
+
+  if (BootOrder != NULL) {
+    FreePool (BootOrder);
   }
 
   UpdatePageEnd (CallbackData);

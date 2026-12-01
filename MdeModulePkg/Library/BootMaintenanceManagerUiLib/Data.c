@@ -78,6 +78,16 @@ BM_MENU_OPTION  BootOptionMenu = {
 };
 
 ///
+/// All the Boot Options (also those not in the BootOrder), used when the boot
+/// order lock feature is enabled
+///
+BM_MENU_OPTION  BootAllOptionMenu = {
+  BM_MENU_OPTION_SIGNATURE,
+  { NULL },
+  0
+};
+
+///
 /// Driver Option from variable menu
 ///
 BM_MENU_OPTION  DriverOptionMenu = {

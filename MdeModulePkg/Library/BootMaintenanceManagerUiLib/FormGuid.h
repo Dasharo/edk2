@@ -43,6 +43,8 @@ SPDX-License-Identifier: BSD-2-Clause-Patent
 #define FORM_BOOT_FROM_FILE_ID               0x1024
 #define FORM_QUIET_BOOT_ID                   0x1025
 #define FORM_FAST_BOOT_ID                    0x1026
+#define FORM_BOOT_ORDER_LOCK_ID              0x1027
+#define FORM_BOOT_ENABLE_ID                  0x1028
 
 #define MAXIMUM_FORM_ID  0x10FF
 
@@ -106,6 +108,8 @@ typedef struct {
   BOOLEAN    FastBoot;
   BOOLEAN    HideQuietBoot;
   BOOLEAN    HideFastBoot;
+  BOOLEAN    BootOrderLock;
+  BOOLEAN    HideBootOrderLock;
 
   //
   // This is the COM1 Attributes value storage
@@ -168,6 +172,7 @@ typedef struct {
   BOOLEAN    BootOptionDel[MAX_MENU_NUMBER];
   BOOLEAN    DriverOptionDel[MAX_MENU_NUMBER];
   BOOLEAN    BootOptionDelMark[MAX_MENU_NUMBER];
+  BOOLEAN    BootOptionEnable[MAX_MENU_NUMBER];
   BOOLEAN    DriverOptionDelMark[MAX_MENU_NUMBER];
 
   //

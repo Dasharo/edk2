@@ -56,6 +56,7 @@
 [Packages]
   MdePkg/MdePkg.dec
   MdeModulePkg/MdeModulePkg.dec
+  DasharoModulePkg/DasharoModulePkg.dec
   StandaloneMmPkg/StandaloneMmPkg.dec
 
 [LibraryClasses]
@@ -87,6 +88,7 @@
   gEdkiiSmmVarCheckProtocolGuid                ## PRODUCES
 
 [Guids]
+  gDasharoSystemFeaturesGuid                                      ## SOMETIMES_CONSUMES ## Variable:L"BootOrderLock"
   ## SOMETIMES_CONSUMES   ## GUID # Signature of Variable store header
   ## SOMETIMES_PRODUCES   ## GUID # Signature of Variable store header
   ## SOMETIMES_CONSUMES   ## HOB
@@ -117,6 +119,7 @@
   gEdkiiVarErrorFlagGuid
 
 [Pcd]
+  gEfiMdePkgTokenSpaceGuid.PcdBootOrderLockFeatureEnabled           ## CONSUMES
   gEfiMdeModulePkgTokenSpaceGuid.PcdMaxVariableSize                  ## CONSUMES
   gEfiMdeModulePkgTokenSpaceGuid.PcdMaxAuthVariableSize              ## CONSUMES
   gEfiMdeModulePkgTokenSpaceGuid.PcdMaxVolatileVariableSize          ## CONSUMES

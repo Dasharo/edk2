@@ -69,6 +69,15 @@ formset
      endcheckbox;
     endif;
 
+    disableif ideqval BmmData.HideBootOrderLock == 1;
+      checkbox varid  = BmmData.BootOrderLock,
+                questionid = FORM_BOOT_ORDER_LOCK_ID,
+                prompt = STRING_TOKEN(STR_BOOT_ORDER_LOCK_PROMPT),
+                help   = STRING_TOKEN(STR_BOOT_ORDER_LOCK_HELP),
+                flags  = RESET_REQUIRED,
+      endcheckbox;
+    endif;
+
   endform;
 
   form formid = FORM_BOOT_SETUP_ID,
@@ -97,6 +106,14 @@ formset
             help = STRING_TOKEN(STR_FORM_BOOT_IMMEDIATE_HELP),
             flags = INTERACTIVE,
             key = FORM_BOOT_CHG_ID;
+
+       suppressif ideqval BmmData.HideBootOrderLock == 1;
+         goto FORM_BOOT_ENABLE_ID,
+              prompt = STRING_TOKEN(STR_FORM_BOOT_ENABLE_TITLE),
+              help = STRING_TOKEN(STR_FORM_BOOT_ENABLE_HELP),
+              flags = INTERACTIVE,
+              key = FORM_BOOT_ENABLE_ID;
+       endif;
   endform;
 
   form formid = FORM_DRIVER_SETUP_ID,
@@ -183,6 +200,13 @@ formset
        label FORM_BOOT_CHG_ID;
        label LABEL_END;
 
+  endform;
+
+  form formid = FORM_BOOT_ENABLE_ID,
+       title = STRING_TOKEN(STR_FORM_BOOT_ENABLE_TITLE);
+
+       label FORM_BOOT_ENABLE_ID;
+       label LABEL_END;
   endform;
 
   form formid = FORM_DRV_ADD_ID,
