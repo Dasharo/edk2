@@ -23,6 +23,7 @@ USB_STACK_POLICY_PROTOCOL mUsbStackPolicy;
 USB_MASS_STORAGE_POLICY_PROTOCOL mUsbMassStoragePolicy;
 PS2_CONTROLLER_POLICY_PROTOCOL mPs2ControllerPolicy;
 SERIAL_REDIRECTION_POLICY_PROTOCOL mSerialRedirectionPolicy;
+FAST_BOOT_POLICY_PROTOCOL mFastBootPolicy;
 
 STATIC
 BOOLEAN
@@ -57,7 +58,6 @@ IsSerialPortEnabled (
 
   return Enabled;
 }
-FAST_BOOT_POLICY_PROTOCOL mFastBootPolicy;
 
 /**
   Entry point for the Boot Policies Driver.
