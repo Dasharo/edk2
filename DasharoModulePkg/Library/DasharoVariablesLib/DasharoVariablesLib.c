@@ -293,6 +293,35 @@ DasharoGetVariableDefault (
   return VarInfo.Data;
 }
 
+BOOLEAN
+EFIAPI
+DasharoIsSerialPortEnabled (
+  IN UINTN  PortNumber
+  )
+{
+  EFI_STATUS  Status;
+  BOOLEAN     Enabled;
+  UINTN       VarSize;
+
+  if (!FixedPcdGetBool (PcdSerialPortToggleEnabled)) {
+    return TRUE;
+  }
+
+  VarSize = sizeof (Enabled);
+  Status = gRT->GetVariable (
+             PortNumber == 1 ? DASHARO_VAR_SERIAL_PORT2_ENABLE : DASHARO_VAR_SERIAL_PORT_ENABLE,
+             &gDasharoSystemFeaturesGuid,
+             NULL,
+             &VarSize,
+             &Enabled
+             );
+  if (EFI_ERROR (Status) || VarSize != sizeof (Enabled)) {
+    return TRUE;
+  }
+
+  return Enabled;
+}
+
 UINT32
 EFIAPI
 DasharoGetVariableAttributes (
