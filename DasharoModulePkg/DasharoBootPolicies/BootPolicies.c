@@ -10,6 +10,7 @@ Copyright (c)  1999  - 2014, Intel Corporation. All rights reserved
 
 #include <Library/PcdLib.h>
 #include <Library/BaseMemoryLib.h>
+#include <Library/DasharoVariablesLib.h>
 #include <Library/DebugLib.h>
 #include <Library/UefiLib.h>
 #include "BootPolicies.h"
@@ -24,41 +25,6 @@ USB_MASS_STORAGE_POLICY_PROTOCOL mUsbMassStoragePolicy;
 PS2_CONTROLLER_POLICY_PROTOCOL mPs2ControllerPolicy;
 SERIAL_REDIRECTION_POLICY_PROTOCOL mSerialRedirectionPolicy;
 FAST_BOOT_POLICY_PROTOCOL mFastBootPolicy;
-
-STATIC
-BOOLEAN
-IsSerialPortEnabled (
-  IN CHAR16  *VarName
-  )
-{
-  EFI_STATUS  Status;
-  BOOLEAN     Enabled;
-  UINTN       VarSize;
-
-  //
-  // Ports are enabled unless the toggle is supported and the user turned the
-  // port off. A disabled port is not visible to the firmware, so there is
-  // nothing to redirect the console to.
-  //
-  if (!FixedPcdGetBool (PcdSerialPortToggleEnabled)) {
-    return TRUE;
-  }
-
-  VarSize = sizeof (Enabled);
-  Status = gRT->GetVariable (
-             VarName,
-             &gDasharoSystemFeaturesGuid,
-             NULL,
-             &VarSize,
-             &Enabled
-             );
-  if (EFI_ERROR (Status) || VarSize != sizeof (Enabled)) {
-    return TRUE;
-  }
-
-  return Enabled;
-}
-
 /**
   Entry point for the Boot Policies Driver.
   @param ImageHandle       Image handle of this driver.
@@ -204,12 +170,12 @@ InitializeBootPolicies (
     mSerialRedirectionPolicy.SerialRedirectionEnabled = *EfiVar;
 
   /* Console can't be redirected to a disabled port */
-  if (!IsSerialPortEnabled (DASHARO_VAR_SERIAL_PORT_ENABLE))
+  if (!DasharoIsSerialPortEnabled (0))
     mSerialRedirectionPolicy.SerialRedirectionEnabled = FALSE;
 
   /* Check if second port redirection is enabled */
   if (FixedPcdGetBool (PcdHave2ndUart) &&
-      IsSerialPortEnabled (DASHARO_VAR_SERIAL_PORT2_ENABLE)) {
+      DasharoIsSerialPortEnabled (1)) {
     VarSize = sizeof(BOOLEAN);
     Status = GetVariable2 (
                DASHARO_VAR_SERIAL_REDIRECTION2,

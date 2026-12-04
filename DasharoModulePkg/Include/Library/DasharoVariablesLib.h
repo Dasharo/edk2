@@ -39,6 +39,25 @@ DasharoGetVariableAttributes (
   );
 
 /**
+  Check if a serial port is enabled in the setup menu.
+
+  A port is enabled unless the serial port toggle is supported and the user
+  turned the port off. A disabled port is not visible to the firmware, so
+  there is nothing to redirect the console to.
+
+  @param PortNumber  Zero-based number of the port, as in the setup menu
+                     (0 - COM0, 1 - COM1).
+
+  @retval TRUE   The port is enabled (or its state can't be read).
+  @retval FALSE  The port is disabled.
+**/
+BOOLEAN
+EFIAPI
+DasharoIsSerialPortEnabled (
+  IN UINTN  PortNumber
+  );
+
+/**
   Measure EFI variables specific to Dasharo.
 
   This function should be called before booting into an OS or a UEFI

@@ -30,6 +30,7 @@
 
 [LibraryClasses]
   BaseLib
+  DasharoVariablesLib
   DebugLib
   PcdLib
   UefiLib
@@ -53,7 +54,6 @@
   gDasharoSystemFeaturesTokenSpaceGuid.PcdSerialRedirectionDefaultState
   gDasharoSystemFeaturesTokenSpaceGuid.PcdSerialRedirection2DefaultState
   gDasharoSystemFeaturesTokenSpaceGuid.PcdHave2ndUart
-  gDasharoSystemFeaturesTokenSpaceGuid.PcdSerialPortToggleEnabled
   gDasharoSystemFeaturesTokenSpaceGuid.PcdUsbMenuShowUsbStackOption
   gEfiMdeModulePkgTokenSpaceGuid.PcdConInConnectOnDemand
   gEfiMdeModulePkgTokenSpaceGuid.PcdFastPS2Detection
